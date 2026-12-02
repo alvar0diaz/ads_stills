@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import pkg from './package.json' with { type: 'json' };
 
 /** Ruta en GitHub Pages: https://<usuario>.github.io/ads_stills/ */
 const PAGES_BASE = '/ads_stills/';
@@ -7,7 +8,7 @@ const PAGES_BASE = '/ads_stills/';
 export default defineConfig(({ command, isPreview }) => ({
   base: command === 'build' || isPreview ? PAGES_BASE : '/',
   define: {
-    __APP_VERSION__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'),
+    __APP_VERSION__: JSON.stringify(pkg.version + ', ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'),
   },
   plugins: [
     VitePWA({

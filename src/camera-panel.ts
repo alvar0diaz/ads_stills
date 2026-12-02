@@ -116,7 +116,7 @@ export function createCameraPanel(changed: () => void): CameraPanel {
           if (!confirm(`¿Borrar «${camera.name}» de tus cámaras?`)) return;
           if (editing === camera.id) resetForm();
           store(removeCamera(book, camera.id));
-          message.textContent = `«${camera.name}» borrada.`;
+          message.textContent = `«${camera.name}» borrada de tus cámaras.`;
         });
         edit.setAttribute('aria-label', `Editar ${camera.name}`);
         remove.setAttribute('aria-label', `Borrar ${camera.name}`);
@@ -170,7 +170,9 @@ export function createCameraPanel(changed: () => void): CameraPanel {
   return {
     read: () => ({ ...choice }),
     write(next) {
-      choice = { ...next };
+      // v0.3.0: solo la cámara. Antes se copiaban todos los campos y read()
+      // devolvía la frase, la ciudad, el país, el mes y el año de cuando se abrió la app.
+      choice = { camera: next.camera, cameraTags: next.cameraTags };
       renderSelect();
     },
     initial: () => choiceOf(defaultCamera(book)),

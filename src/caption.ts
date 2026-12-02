@@ -63,7 +63,7 @@ export function buildCaption(data: CaptionData): string {
 
 /**
  * Mientras no se retoque, el texto sigue a los datos. Una vez retocado no se
- * pisa: queda marcado como desfasado hasta que se pida «Regenerar».
+ * pisa: queda marcado como desfasado hasta que se pida «Rehacer descripción».
  */
 export class CaptionEditor {
   text: string;

@@ -37,7 +37,7 @@
       </button>
       <span class="lamp" aria-hidden="true"></span><span class="flash" aria-hidden="true"></span><span class="finder" aria-hidden="true"></span>
     </div>
-    <button type="button" id="newPost">Nueva publicación</button>
+    <button type="button" id="newPost">Empezar otra publicación</button>
     <p id="draftStatus" role="status"></p>
   </header>
   </div>
@@ -55,6 +55,11 @@
     <canvas id="view" width="1080" height="1350" tabindex="0" role="img" aria-label="Vista previa de la foto con marco. Las flechas cambian el encuadre."></canvas>
     <p id="counter" class="counter" hidden></p>
     <div id="strip" class="strip" role="group" aria-label="Orden del carrusel" hidden></div>
+    <!-- v0.2.0: la descripción tal como saldrá, bajo la foto -->
+    <div id="captionPreview" class="post-text" role="group" aria-label="Así quedará la descripción">
+      <p id="captionPreviewText"></p>
+      <button type="button" id="editCaption">Editar texto</button>
+    </div>
   </section>
 
   <section aria-labelledby="hFrame">
@@ -63,14 +68,15 @@
       <div class="row">
         <button type="button" id="moveBefore">Mover antes</button>
         <button type="button" id="moveAfter">Mover después</button>
-        <button type="button" id="remove">Quitar</button>
+        <button type="button" id="remove">Quitar foto</button>
       </div>
-      <div class="row">
-        <button type="button" id="fitCrop" class="toggle">Mi formato</button>
-        <button type="button" id="fitOriginal" class="toggle">Sin recorte</button>
+      <div class="row segmento" role="group" aria-label="Ajuste de la foto">
+        <button type="button" id="fitCrop" class="toggle">Recortar</button>
+        <button type="button" id="fitOriginal" class="toggle">Foto entera</button>
       </div>
       <label id="positionField">Encuadre (también puedes arrastrar la foto)<input id="position" type="range" min="0" max="100" value="50"></label>
-      <p class="soft keys-hint">Teclado: en las miniaturas, ← → cambian de foto, ⌥ ← → la mueven y Suprimir la quita. En la foto grande, las flechas ajustan el encuadre (con ⇧, más rápido).</p>
+      <p class="soft keys-hint">Teclado: en las miniaturas, ← → cambian de foto, ⌥ ← → la mueven y Suprimir la quita. En la foto grande, las flechas ajustan el encuadre (con ⇧, más rápido). Con ⌥ y el ratón sobre la foto, lupa.</p>
+      <p class="soft lupa-hint">Mantén pulsada la foto para verla ampliada.</p>
     </div>
     <label><span>Grosor del marco: <output id="marginOut"></output></span><input id="margin" type="range"></label>
   </section>
@@ -99,10 +105,18 @@
     <h2 id="hCaption">Descripción</h2>
     <label>Texto final (puedes retocarlo)<textarea id="caption" rows="13"></textarea></label>
     <div id="staleBox" class="notice" role="status" hidden>
-      <p>Has cambiado datos después de retocar el texto. Se mantiene el tuyo; «Regenerar» lo sustituye.</p>
+      <p>Has cambiado datos después de retocar el texto. Se mantiene el tuyo; «Rehacer descripción» te enseña qué cambiaría antes de sustituirlo.</p>
     </div>
-    <button type="button" id="regenerate" hidden>Regenerar</button>
-    <button type="button" id="copy" class="primary">Copiar descripción</button>
+    <button type="button" id="regenerate" hidden>Rehacer descripción</button>
+    <!-- v0.3.0: qué se pierde y qué entra antes de rehacer -->
+    <div id="compareBox" class="stack" hidden>
+      <div id="compareLines" class="compara" role="group" aria-label="Cambios que haría «Rehacer descripción»"></div>
+      <div class="row">
+        <button type="button" id="compareYes" class="primary">Sustituir mi texto</button>
+        <button type="button" id="compareNo">Mantener mi texto</button>
+      </div>
+    </div>
+    <button type="button" id="copy" class="primary copiar"><span class="normal">Copiar descripción</span><span class="hecho" aria-hidden="true">Copiada ✓</span></button>
     <p id="copyStatus" class="soft" role="status"></p>
   </section>
 

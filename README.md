@@ -21,9 +21,9 @@ Usa la app desde su icono. Cada instalación (y Safari por separado) tiene su pr
 
 1. **Mis cámaras** (en «Datos de la publicación»): añade tus cámaras, con sus etiquetas si quieres, y marca la predeterminada. «Otra» permite escribir una sin guardarla.
 2. **Elegir fotos** (en el Mac, también arrastrándolas). Hasta 20.
-3. Ordena, elige «Mi formato» o «Sin recorte», encuadra y ajusta el grosor del marco.
-4. Escribe la frase y los datos. Si retocas la descripción, no se pisa hasta que pulses «Regenerar».
-5. **Preparar fotos** y después guardarlas.
+3. Ordena, elige «Recortar» o «Foto entera», encuadra y ajusta el grosor del marco. Para revisar un detalle, mantén pulsada la foto (en el Mac, ⌥ con el ratón encima): sale una lupa.
+4. Escribe la frase y los datos. Si retocas la descripción, no se pisa hasta que pulses «Rehacer descripción», que antes te enseña qué líneas se pierden y cuáles entran. Bajo la película ves cómo quedará; «Editar texto» te lleva al campo.
+5. **Preparar N fotos** y después guardarlas.
 
 Las imágenes salen a 2160 × 2700, JPEG, como `ads_stills_01.jpg`, `02`…
 
@@ -35,7 +35,7 @@ El dial de arriba a la derecha cambia entre plata (claro) y carbón (oscuro). Mi
 
 ### Borrador y actualizaciones
 
-- El borrador se guarda solo y sobrevive a cerrar la app. «Nueva publicación» lo borra.
+- El borrador se guarda solo y sobrevive a cerrar la app. «Empezar otra publicación» lo borra.
 - No es una copia de seguridad: borrar los datos del sitio, desinstalar la app o la falta de espacio pueden eliminarlo, junto con la lista de cámaras.
 - Cuando haya versión nueva aparece un aviso; «Actualizar» conserva el borrador.
 - El icono de la pantalla de inicio no cambia solo: para renovarlo hay que quitar la app y volver a añadirla, lo que **borra el borrador y las cámaras** de esa instalación.
@@ -48,6 +48,13 @@ El dial de arriba a la derecha cambia entre plata (claro) y carbón (oscuro). Mi
 | No aparece «Guardar imágenes» | Mantener pulsada cada foto preparada, o guardar de una en una |
 | Safari del Mac solo baja una foto | Permitir las descargas múltiples para la web |
 | No aparece el aviso de actualización | Cerrar la app del todo y abrirla con conexión |
+
+## Versiones
+
+- **0.3.0** (diciembre de 2026): la app dice qué ha cambiado. Fotos nuevas marcadas en la tira, que avisa si hay más; lupa sobre la vista previa; la línea de la descripción que cambia se resalta; «Rehacer descripción» enseña qué se pierde y qué entra; «Copiada ✓» en el botón; «Preparar» late si hay que repetir y su cifra rueda; la cámara guardada se señala. **Corrige** que la frase, la ciudad, el país, el mes y el año no se aplicaran a la descripción después de abrir la app (fallo desde la 0.1.0). Bloques `v0.3.0`.
+- **0.2.1** (diciembre de 2026): arreglos de la auditoría. Campos con filo claro en tema oscuro, contador «Foto 2 de 3» para lector de pantalla y revelado sin desenfoque (más ligero con muchas fotos). Bloques `v0.2.1`.
+- **0.2.0** (diciembre de 2026): la cámara se reduce a la tapa y el visor; los ajustes van sin placas. La descripción se ve bajo la foto. Textos más precisos en los botones. Código nuevo marcado con `v0.2.0` en `src/style.css` y `src/main.ts`.
+- **0.1.0** (noviembre de 2026): primera versión publicada.
 
 ## Desarrollo
 

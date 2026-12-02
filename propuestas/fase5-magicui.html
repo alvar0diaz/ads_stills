@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ads_stills: ideas de Magic UI (fase 5)</title>
+<script>
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.dataset.calma = 'si';
+</script>
+<!-- Se abre con «npm run dev» en /propuestas/fase5-magicui.html -->
+<link rel="stylesheet" href="/node_modules/@fontsource/jost/latin-400.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/jost/latin-500.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/jost/latin-600.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/michroma/latin-400.css">
+<style>
+/* Las mismas variables de la app (0.2.1). */
+:root {
+  color-scheme: dark;
+  --leather: #161616;
+  --metal-hi: #4e4944; --metal: #443f3b; --metal-lo: #36322f; --edge: #171514;
+  --field: #211f1d; --ink: #efebe3; --soft: #c9c3b9;
+  --key-hi: #575149; --key-lo: #36322e; --key-ink: #efebe3; --key-shadow: #100f0e;
+  --primary-hi: #ebe7df; --primary-lo: #b7b1a7; --primary-ink: #1b1917;
+  --shine: rgb(255 255 255 / .17);
+  --stamp: #ff9a3c; --mark: #ff9a3c; --alert: #ffbcae;
+  --campo-borde: #8a847a;
+  /* El cuero es negro en los dos temas: lo que va encima, siempre claro. */
+  --sobre-cuero: #efebe3; --sobre-cuero-suave: #c9c3b9;
+  --r-pelicula: 2px; --r-pieza: 4px; --r-tecla: 8px; --r-placa: 12px;
+  --t-ayuda: 14px; --t-etiqueta: 15px; --t-texto: 17px; --t-bloque: 20px; --t-marca: 24px;
+  --engraved: "Michroma", "Avenir Next", sans-serif;
+  --text: "Jost", -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Duraciones del modo «Operate»: 150–250 ms */
+  --rapido: 180ms; --medio: 240ms;
+  --salida: cubic-bezier(.2, .7, .25, 1);
+  /* Tinte para «esto acaba de cambiar», derivado del fechador */
+  --cambio: color-mix(in srgb, var(--mark) 28%, transparent);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --metal-hi: #e9e7e2; --metal: #d3d0ca; --metal-lo: #bbb7b0; --edge: #69645c;
+  --field: #f6f4f0; --ink: #1b1916; --soft: #3b3731;
+  --key-hi: #f6f4f0; --key-lo: #c9c5bd; --key-ink: #1b1916; --key-shadow: #6f6a62;
+  --primary-hi: #46413c; --primary-lo: #1d1b19; --primary-ink: #f4f1ea;
+  --shine: rgb(255 255 255 / .75);
+  --mark: #a64700; --alert: #861f12; --campo-borde: var(--edge);
+  --cambio: color-mix(in srgb, var(--mark) 18%, transparent);
+}
+:root[data-calma="si"] { --rapido: 0ms; --medio: 0ms; }
+* { box-sizing: border-box; }
+html { background: var(--leather) url("/src/assets/leather.png") repeat; background-size: 128px; }
+body { margin: 0; color: var(--ink); font: var(--t-texto)/1.5 var(--text); }
+h1, h2, h3, p, ul, ol, dl { margin: 0; }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.pagina { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; display: flex; flex-direction: column; gap: 32px; }
+.cabecera { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.cabecera h1 { font: 400 var(--t-marca)/1.3 var(--engraved); color: var(--sobre-cuero); }
+.cabecera p { color: var(--sobre-cuero-suave); max-width: 68ch; }
+.mandos { display: flex; gap: 8px; flex-wrap: wrap; }
+.hoja { background: var(--metal); border: 1px solid var(--edge); border-radius: var(--r-placa); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.hoja > h2 { font: 600 var(--t-marca)/1.25 var(--text); }
+.hoja p { max-width: 68ch; }
+.suave { color: var(--soft); }
+
+/* Teclas y campos de la app */
+button, .tecla {
+  font: 500 var(--t-etiqueta)/1.2 var(--text); min-height: 44px; padding: 8px 14px; border-radius: var(--r-tecla);
+  color: var(--key-ink); border: 1px solid var(--edge); cursor: pointer;
+  background: linear-gradient(180deg, var(--key-hi), var(--key-lo)); box-shadow: inset 0 1px 0 var(--shine), 0 2px 0 var(--key-shadow);
+}
+button.principal { background: linear-gradient(180deg, var(--primary-hi), var(--primary-lo)); color: var(--primary-ink); font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; }
+input[type="text"] {
+  font: var(--t-texto)/1.4 var(--text); color: var(--ink); width: 100%; min-height: 44px; padding: 10px;
+  background: var(--field); border: 1px solid var(--campo-borde); border-radius: var(--r-tecla);
+}
+label { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-etiqueta); color: var(--soft); }
+
+/* Ficha de cada idea */
+.idea { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; padding-top: 20px; border-top: 1px solid var(--edge); }
+.idea:first-of-type { border-top: 0; padding-top: 0; }
+@media (max-width: 760px) { .idea { grid-template-columns: minmax(0, 1fr); } }
+.idea > * { min-width: 0; }
+.idea h3 { font: 600 var(--t-bloque)/1.3 var(--text); }
+.idea .codigo { font: 400 var(--t-etiqueta)/1 var(--engraved); color: var(--mark); margin-right: 8px; }
+.idea dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: var(--t-etiqueta); }
+.idea dt { font-weight: 600; }
+.idea dd { margin: 0; }
+.texto-idea { display: flex; flex-direction: column; gap: 12px; }
+.demo { background: var(--leather); border-radius: var(--r-placa); padding: 16px; display: flex; flex-direction: column; gap: 12px; color: var(--sobre-cuero); min-height: 160px; }
+:root[data-theme="light"] .demo { background: var(--metal-lo); color: var(--ink); }
+.estado { font-size: var(--t-ayuda); color: var(--soft); min-height: 1.5em; }
+:root[data-theme="dark"] .demo .estado { color: var(--sobre-cuero-suave); }
+.fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* Película */
+.tira { display: flex; gap: 8px; padding: 16px 10px; border-radius: var(--r-pieza); background-color: #0c0b0a; overflow-x: auto;
+  --agujeros: repeating-linear-gradient(90deg, #8d867c 0 6px, transparent 6px 15px);
+  background-image: var(--agujeros), var(--agujeros); background-repeat: repeat-x; background-size: 15px 5px;
+  background-position: 5px 5px, 5px calc(100% - 5px); background-attachment: local; scrollbar-width: none; }
+.foto { flex: 0 0 48px; aspect-ratio: 4 / 5; background: #fff; padding: 3px; border-radius: var(--r-pelicula); }
+.foto i { display: block; width: 100%; height: 100%; }
+.e1 { background: linear-gradient(180deg, transparent 55%, #2a2320 55%) 0 0/30% 100% no-repeat, linear-gradient(180deg, transparent 40%, #3a302b 40%) 50% 0/25% 100% no-repeat, linear-gradient(180deg, transparent 62%, #251f1c 62%) 100% 0/30% 100% no-repeat, linear-gradient(180deg, #284a4f, #7fa9a1); }
+.e2 { background: radial-gradient(circle at 70% 28%, #f6d39a 0 9%, transparent 10%), linear-gradient(180deg, transparent 70%, #3b2a22 70%), linear-gradient(180deg, #c76d4a, #f4c99a); }
+.e3 { background: linear-gradient(90deg, transparent 44%, #1a1a1a 44% 48%, transparent 48%), linear-gradient(180deg, transparent 74%, #22201e 74%), linear-gradient(180deg, #8a8f95, #c9ccce 55%, #9da1a4); }
+
+/* F1: la foto que entra */
+.entra { animation: entra var(--medio) var(--salida) both; }
+@keyframes entra { from { transform: translateX(14px); opacity: 0; } }
+.recien { outline: 2px solid var(--stamp); outline-offset: 2px; }
+
+/* F2: lupa */
+.visor { position: relative; width: min(100%, 260px); aspect-ratio: 4 / 5; background: #fff; padding: 2%; align-self: center; touch-action: none; cursor: zoom-in; }
+.visor > i { display: block; width: 100%; height: 100%; }
+.lupa { position: absolute; width: 120px; height: 120px; border-radius: 50%; overflow: hidden; pointer-events: none;
+  border: 2px solid var(--stamp); box-shadow: 0 6px 16px rgb(0 0 0 / .5); background: #fff; display: none; }
+.lupa .copia { position: absolute; background: #fff; padding: 2%; }
+.lupa .copia i { display: block; width: 100%; height: 100%; }
+
+/* F3: tira con bordes que avisan de que hay más */
+.tira.larga { mask-image: linear-gradient(90deg, transparent, #000 var(--izq, 0px), #000 calc(100% - var(--der, 0px)), transparent);
+  transition: --izq var(--rapido), --der var(--rapido); }
+@property --izq { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --der { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+/* D1: línea que cambia */
+.post { white-space: pre-wrap; font-size: var(--t-texto); line-height: 1.5; background: var(--field); color: var(--ink); border: 1px solid var(--campo-borde); border-radius: var(--r-tecla); padding: 10px; }
+.post span { border-radius: var(--r-pieza); transition: background-color var(--medio) ease-out; }
+.post .cambia { background-color: var(--cambio); transition-duration: 0ms; }
+
+/* D2: comparar antes de rehacer */
+.compara { display: grid; grid-template-columns: 1fr; gap: 2px; font-size: var(--t-etiqueta); background: var(--field); color: var(--ink); border: 1px solid var(--campo-borde); border-radius: var(--r-tecla); padding: 8px; }
+.compara p { white-space: pre-wrap; padding: 2px 6px; border-radius: var(--r-pieza); }
+.compara .sale { text-decoration: line-through; color: var(--soft); }
+.compara .entra-l { background: var(--cambio); }
+.compara b { display: inline-block; width: 1.2em; font-weight: 600; }
+
+/* D3: botón que confirma */
+.copiar { position: relative; display: inline-grid; min-width: 220px; }
+.copiar span { grid-area: 1 / 1; transition: opacity var(--rapido), transform var(--rapido) var(--salida); }
+.copiar .hecho { opacity: 0; transform: translateY(6px); }
+.copiar.ok .normal { opacity: 0; transform: translateY(-6px); }
+.copiar.ok .hecho { opacity: 1; transform: none; }
+
+/* G1: pulso en «Preparar» */
+.pulso { animation: pulso 500ms ease-out 2; }
+@keyframes pulso { from { box-shadow: 0 0 0 0 var(--stamp); } to { box-shadow: 0 0 0 10px transparent; } }
+:root[data-calma="si"] .pulso { animation: none; outline: 3px solid var(--stamp); outline-offset: 3px; }
+
+/* G2: cifra que rueda en el botón */
+.cifra { display: inline-block; height: 1.2em; overflow: hidden; vertical-align: top; font-variant-numeric: tabular-nums; }
+.cifra .rueda { display: flex; flex-direction: column; animation: rueda var(--medio) var(--salida) both; }
+.cifra .rueda.baja { animation-name: rueda-baja; }
+@keyframes rueda { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes rueda-baja { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+:root[data-calma="si"] .cifra .rueda { animation: none; transform: translateY(-50%); }
+:root[data-calma="si"] .cifra .rueda.baja { transform: none; }
+
+/* K1: cámaras */
+.camaras { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.camaras li { padding: 10px; border-radius: var(--r-tecla); border: 1px solid var(--edge); background: var(--field); color: var(--ink); transition: background-color var(--medio) ease-out 600ms; }
+.camaras li.nueva { background-color: var(--cambio); transition-duration: 0ms; }
+
+/* Tablas */
+.tabla-envoltura { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: var(--t-etiqueta); }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--edge); }
+th { font-weight: 600; }
+td code { font-size: var(--t-ayuda); }
+</style>
+</head>
+<body>
+<div class="pagina">
+
+<header class="cabecera">
+  <div>
+    <h1>Ideas de Magic UI</h1>
+    <p>ads_stills, fase 5. De unos 80 componentes, solo los que dicen qué ha cambiado o qué acabas de hacer, rehechos en CSS y TypeScript (la app no usa React ni Tailwind). Cada demo funciona: pruébala.</p>
+  </div>
+  <div class="mandos">
+    <button type="button" id="tema">Ver en tema claro</button>
+    <button type="button" id="calma" aria-pressed="false">Simular «reducir movimiento»</button>
+  </div>
+</header>
+
+<!-- ================= Fotos y visor ================= -->
+<section class="hoja" aria-labelledby="hF">
+  <h2 id="hF">Fotos y visor</h2>
+
+  <article class="idea">
+    <div class="texto-idea">
+      <h3><span class="codigo">F1</span>La foto que entra se nota</h3>
+      <p>Al cargar varias fotos, cada una entra en la tira desde la derecha y queda marcada con un filo naranja hasta que eliges otra. Ves cuál acaba de llegar y en qué posición del carrusel ha quedado.</p>
+      <dl><dt>Origen</dt><dd>Animated List</dd><dt>Coste</dt><dd>Bajo. <code>renderStrip</code> añade una clase a las miniaturas nuevas (ya se sabe cuáles con <code>markFresh</code>).</dd></dl>
+    </div>
+    <div class="demo">
+      <div class="tira" id="f1Tira"><span class="foto"><i class="e1"></i></span></div>
+      <div class="fila"><button type="button" id="f1Add">Añadir foto de prueba</button></div>
+      <p class="estado" id="f1Estado" role="status">1 foto en el carrusel.</p>
+    </div>
+  </article>
+
+  <article class="idea">
+    <div class="texto-idea">
+      <h3><span class="codigo">F2</span>Lupa para revisar el borde</h3>
+      <p>Mantén pulsada la vista previa (o pasa el ratón con ⌥ en el Mac) y una lupa la amplía tres veces. Sirve para comprobar que el marco no corta nada y que el encuadre es el que quieres, sin preparar las fotos.</p>
+      <dl><dt>Origen</dt><dd>Lens</dd><dt>Coste</dt><dd>Medio. Un segundo lienzo que pinta la foto ya descodificada. En el móvil hay que separar la pulsación larga del arrastre del encuadre.</dd></dl>
+    </div>
+    <div class="demo">
+      <div class="visor" id="f2Visor" role="img" aria-label="Vista previa de prueba; mantén pulsado para ampliar"><i class="e1"></i><div class="lupa" id="f2Lupa"><div class="copia" id="f2Copia"><i class="e1"></i></div></div></div>
+      <p class="estado">Mantén pulsado o pasa el ratón por encima.</p>
+    </div>
+  </article>
+
+  <article class="idea">
+    <div class="texto-idea">
+      <h3><span class="codigo">F3</span>La tira avisa de que hay más</h3>
+      <p>Con muchas fotos, la tira se difumina solo por el lado donde quedan miniaturas ocultas, y se aclara al llegar al final. Ahora la última visible se corta en seco y no se sabe si hay más.</p>
+      <dl><dt>Origen</dt><dd>Progressive Blur (aquí, una máscara en vez de desenfoque, más barata)</dd><dt>Coste</dt><dd>Bajo. CSS y un oyente de desplazamiento en <code>#strip</code>.</dd></dl>
+    </div>
+    <div class="demo">
+      <div class="tira larga" id="f3Tira"></div>
+      <p class="estado">Desliza la tira: el borde difuminado sigue a las fotos ocultas.</p>
+    </div>
+  </article>
+</section>
+
+<!-- ================= Descripción ================= -->
+<section class="hoja" aria-labelledby="hD">
+  <h2 id="hD">Descripción</h2>
+
+  <article class="idea">
+    <div class="texto-idea">
+      <h3><span class="codigo">D1</span>Se resalta la línea que cambia</h3>
+      <p>Al escribir la ciudad, la cámara o las etiquetas, la línea de la descripción que cambia se tiñe un instante y se apaga en 240 ms. Sabes qué dato ha ido a qué parte del texto sin releerlo entero.</p>
+      <dl><dt>Origen</dt><dd>Highlighter</dd><dt>Coste</dt><dd>Bajo-medio. Comparar por líneas el texto viejo y el nuevo en la vista bajo la foto (0.2.0), sin tocar <code>buildCaption</code>.</dd></dl>
+    </div>
+    <div class="demo">
+      <label>Ciudad<input type="text" id="d1Ciudad" value="Salamanca"></label>
+      <p class="post" id="d1Post" aria-live="off"></p>
+    </div>
+  </article>
+
+  <article class="idea">
+    <div class="texto-idea">
+      <h3><span class="codigo">D2</span>Ver qué cambia antes de rehacer</h3>
+      <p>Si retocaste la descripción y después cambiaste datos, «Rehacer descripción» enseña primero las líneas que se pierden (tachadas, con −) y las que entran (tintadas, con +). Así no se pisa tu texto a ciegas.</p>
+      <dl><dt>Origen</dt><dd>Code Comparison</dd><dt>Coste</dt><dd>Medio. Diferencia por líneas (sin librerías) y un paso de confirmación en <code>#staleBox</code>.</dd></dl>
+    </div>
+    <div class="demo">
+      <div class="compara" id="d2Compara" hidden></div>
+      <div class="fila">
+        <button type="button" id="d2Ver">Rehacer descripción</button>
+        <button type="button" id="d2Si" class="principal" hidden>Sustituir mi texto</button>
+        <button type="button" id="d2No" hidden>Mantener mi texto</button>
+      </div>
+      <p class="estado" id="d2Estado" role="status">Has cambiado la ciudad después de retocar el texto.</p>
+    </div>
+  </article>
+
+  <article class="idea">
+    <div class="texto-idea">
+      <h3><span class="codigo">D3</span>El botón confirma que copió</h3>
+      <p>«Copiar descripción» pasa a «Copiada ✓» en el propio botón durante 2 s y vuelve. La confirmación aparece donde miras, no en una línea de estado más abajo que en el móvil queda fuera de la pantalla.</p>
+      <dl><dt>Origen</dt><dd>Animated Subscribe Button</dd><dt>Coste</dt><dd>Bajo. Envolver <code>#copy.onclick</code>; el aviso de estado se queda para el lector de pantalla.</dd></dl>
+    </div>
+    <div class="demo">
+      <button type="button" class="copiar principal" id="d3Copiar"><span class="normal">Copiar descripción</span><span class="hecho" aria-hidden="true">Copiada ✓</span></button>
+      <p class="estado" id="d3Estado" role="status"></p>
+    </div>
+  </article>
+</section>
+
+<!-- ================= Guardar ================= -->
+<section class="hoja" aria-labelledby="hG">
+  <h2 id="hG">Guardar</h2>
+
+  <article class="idea">
+    <div class="texto-idea">
+      <h3><span class="codigo">G1</span>«Preparar» avisa cuando hay que repetir</h3>
+      <p>Si cambias el marco o las fotos después de prepararlas, las preparadas se descartan. Hoy solo lo dice un texto. Con esta idea el botón «Preparar» late dos veces (medio segundo cada una) para que veas qué tienes que pulsar. Con «reducir movimiento», queda un contorno fijo.</p>
+      <dl><dt>Origen</dt><dd>Pulsating Button (dos pulsos, no en bucle)</dd><dt>Coste</dt><dd>Bajo. Ya existe el momento: <code>invalidate()</code> cuando <code>had</code> es verdadero.</dd></dl>
+    </div>
+    <div class="demo">
+      <div class="fila"><button type="button" id="g1Cambiar">Cambiar el grosor del marco</button><button type="button" class="principal" id="g1Preparar">Preparar 3 fotos</button></div>
+      <p class="estado" id="g1Estado" role="status">Fotos preparadas.</p>
+    </div>
+  </article>
+
+  <article class="idea">
+    <div class="texto-idea">
+      <h3><span class="codigo">G2</span>El número de fotos rueda en el botón</h3>
+      <p>Al añadir o quitar fotos, la cifra de «Preparar N fotos» rueda como el contador del visor: hacia arriba si sube y hacia abajo si baja. Solo al cambiar, nunca al abrir la app.</p>
+      <dl><dt>Origen</dt><dd>Number Ticker (con el tambor que ya usa el contador)</dd><dt>Coste</dt><dd>Bajo. Reutiliza <code>setCounter</code> dentro de <code>labelPrepare</code> (0.2.0).</dd></dl>
+    </div>
+    <div class="demo">
+      <div class="fila"><button type="button" id="g2Menos" aria-label="Quitar una foto">− Quitar</button><button type="button" id="g2Mas" aria-label="Añadir una foto">+ Añadir</button></div>
+      <button type="button" class="principal" id="g2Preparar">Preparar <span class="cifra" id="g2Cifra" aria-hidden="true">3</span><span class="solo-lector" id="g2Leido">3</span> fotos</button>
+    </div>
+  </article>
+</section>
+
+<!-- ================= Mis cámaras ================= -->
+<section class="hoja" aria-labelledby="hK">
+  <h2 id="hK">Mis cámaras</h2>
+  <article class="idea">
+    <div class="texto-idea">
+      <h3><span class="codigo">K1</span>La cámara añadida se señala</h3>
+      <p>Al añadir o editar una cámara, su fila se tiñe y se apaga en menos de un segundo. En una lista larga ves dónde ha quedado, sin buscarla.</p>
+      <dl><dt>Origen</dt><dd>Animated List</dd><dt>Coste</dt><dd>Bajo. <code>camera-panel.ts</code> ya sabe qué cámara acaba de guardar.</dd></dl>
+    </div>
+    <div class="demo">
+      <ul class="camaras" id="k1Lista"><li>Lumix GX80 (predeterminada)</li><li>Fujifilm X half</li></ul>
+      <div class="fila"><input type="text" id="k1Nombre" value="Ricoh GR III" aria-label="Nombre de la cámara"><button type="button" id="k1Add">Añadir cámara</button></div>
+    </div>
+  </article>
+</section>
+
+<!-- ================= Ya lo tiene ================= -->
+<section class="hoja" aria-labelledby="hYa">
+  <h2 id="hYa">Lo que la app ya tiene</h2>
+  <p>Equivalen a componentes de Magic UI, hechos antes y con el mundo de la cámara. No hace falta tocarlos.</p>
+  <div class="tabla-envoltura"><table>
+    <thead><tr><th>En ads_stills</th><th>Equivale a</th><th>Qué dice</th></tr></thead>
+    <tbody>
+      <tr><td>Contador de tambor «02 / 03»</td><td>Number Ticker</td><td>Qué foto ves; rueda solo al cambiar.</td></tr>
+      <tr><td>Revelado de las fotos</td><td>Blur Fade</td><td>Qué fotos acaban de entrar o de prepararse.</td></tr>
+      <tr><td>Reordenado animado en la tira</td><td>Animated List (reordenar)</td><td>Adónde se ha movido la foto.</td></tr>
+      <tr><td>Avance de película</td><td>(propio)</td><td>Hacia qué lado has cambiado de foto.</td></tr>
+      <tr><td>Obturador al preparar</td><td>(propio)</td><td>Que «Preparar» ha empezado.</td></tr>
+      <tr><td>Piloto que parpadea</td><td>Pulsating Button</td><td>Que el borrador se está guardando, o que no se puede.</td></tr>
+      <tr><td>Luz roja de laboratorio</td><td>Animated Circular Progress Bar</td><td>Cuánto falta para tener las fotos.</td></tr>
+      <tr><td>Dial con reflejo</td><td>Animated Theme Toggler</td><td>Que ha cambiado el tema.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= Descartados ================= -->
+<section class="hoja" aria-labelledby="hNo">
+  <h2 id="hNo">Descartados</h2>
+  <div class="tabla-envoltura"><table>
+    <thead><tr><th>Componentes</th><th>Motivo</th></tr></thead>
+    <tbody>
+      <tr><td>Retro Grid, Grid / Dot / Hexagon / Striped / Animated Grid / Interactive Grid Pattern, Flickering Grid, Light Rays, Warp Background, Ripple, Particles, Floating 3D Particles, Meteors, Dither, Noise Texture</td><td>Fondos decorativos. La app ya tiene su fondo (cuero) y no dicen nada.</td></tr>
+      <tr><td>Aurora Text, Animated Gradient Text, Animated Shiny Text, Sparkles Text, Hyper Text, Morphing Text, Word Rotate, Typing Animation, Spinning Text, Comic Text, Kinetic Text, Text 3D Flip, Line Shadow Text, Video Text, Dia Text Reveal, Text Reveal, Text Animate</td><td>Texto que se mueve solo o degradados arcoíris. En una herramienta distraen y retrasan la lectura.</td></tr>
+      <tr><td>Rainbow, Shimmer, Shiny, Interactive Hover y Ripple Button</td><td>Brillo en botones en reposo. Las teclas ya responden al pulsar (se hunden y rebotan).</td></tr>
+      <tr><td>Border Beam, Shine Border, Neon Gradient Card, Magic Card, Glare Hover, Backlight</td><td>Resplandores decorativos. Competirían con el visor, que es lo único que debe destacar.</td></tr>
+      <tr><td>Confetti, Cool Mode</td><td>Celebración, no información. Guardar fotos no es un logro que festejar.</td></tr>
+      <tr><td>Marquee, Dock, Bento Grid, Avatar Circles, Tweet Card, Globe, Icon Cloud, Orbiting Circles, Dotted Map, Hero Video Dialog, File Tree, Terminal, Glyph Matrix</td><td>Maquetas de marketing: no hay nada en la app que mostrar así.</td></tr>
+      <tr><td>Safari, iPhone, Android</td><td>Marcos de dispositivo para presentaciones, no para usar la app.</td></tr>
+      <tr><td>Pointer, Smooth Cursor</td><td>Cambian el cursor y restan precisión al arrastrar el encuadre.</td></tr>
+      <tr><td>Scroll Progress, Scroll Based Velocity</td><td>Una sola columna corta: la barra no dice nada que no diga la propia página.</td></tr>
+      <tr><td>Pixel Image</td><td>Carga «pixelada» decorativa; el revelado ya cumple esa función con sentido.</td></tr>
+      <tr><td>Number Ticker en «Grosor del marco»</td><td>El valor cambia sin parar mientras arrastras: la cifra rodando iría por detrás del dedo.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="hoja" aria-labelledby="hElegir">
+  <h2 id="hElegir">Para elegir</h2>
+  <p>Mi recomendación, de más a menos útil: <strong>D3, G1, F3, F1, D1</strong> (todas de coste bajo). D2 y F2 aportan más, pero cuestan más; la lupa (F2) además choca con el arrastre en el móvil.</p>
+  <p class="suave">Todas respetan «reducir movimiento»: o no se mueven, o cambian a un estado fijo que dice lo mismo. Ninguna se dispara al abrir la app.</p>
+</section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const raiz = document.documentElement;
+const calma = () => raiz.dataset.calma === 'si';
+const escenas = ['e1', 'e2', 'e3'];
+
+/* Tema y calma */
+const pintaTema = () => { $('tema').textContent = raiz.dataset.theme === 'dark' ? 'Ver en tema claro' : 'Ver en tema oscuro'; };
+$('tema').onclick = () => { raiz.dataset.theme = raiz.dataset.theme === 'dark' ? 'light' : 'dark'; pintaTema(); };
+pintaTema();
+const pintaCalma = () => $('calma').setAttribute('aria-pressed', String(calma()));
+$('calma').onclick = () => { raiz.dataset.calma = calma() ? 'no' : 'si'; pintaCalma(); };
+pintaCalma();
+
+const foto = (n) => { const s = document.createElement('span'); s.className = 'foto'; s.innerHTML = `<i class="${escenas[n % 3]}"></i>`; return s; };
+
+/* F1 */
+let f1n = 1;
+$('f1Add').onclick = () => {
+  if (f1n >= 8) return;
+  $('f1Tira').querySelectorAll('.recien').forEach((e) => e.classList.remove('recien'));
+  const nueva = foto(f1n);
+  nueva.classList.add('entra', 'recien');
+  $('f1Tira').append(nueva);
+  nueva.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: calma() ? 'auto' : 'smooth' });
+  f1n++;
+  $('f1Estado').textContent = `${f1n} fotos en el carrusel. La nueva es la ${f1n}.`;
+  $('f1Add').disabled = f1n >= 8;
+};
+$('f1Tira').addEventListener('click', (e) => { const f = e.target.closest('.foto'); if (f) f.classList.remove('recien'); });
+
+/* F2 */
+const visor = $('f2Visor'), lupa = $('f2Lupa'), copia = $('f2Copia');
+const AUMENTO = 3;
+let pulsando = false;
+const mueve = (e) => {
+  const r = visor.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  if (x < 0 || y < 0 || x > r.width || y > r.height) { lupa.style.display = 'none'; return; }
+  lupa.style.display = 'block';
+  lupa.style.left = `${x - 60}px`; lupa.style.top = `${y - 60}px`;
+  copia.style.width = `${r.width * AUMENTO}px`; copia.style.height = `${r.height * AUMENTO}px`;
+  copia.style.left = `${60 - x * AUMENTO}px`; copia.style.top = `${60 - y * AUMENTO}px`;
+};
+visor.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || pulsando) mueve(e); });
+visor.addEventListener('pointerdown', (e) => { pulsando = true; visor.setPointerCapture(e.pointerId); mueve(e); });
+const suelta = () => { pulsando = false; lupa.style.display = 'none'; };
+visor.addEventListener('pointerup', suelta);
+visor.addEventListener('pointercancel', suelta);
+visor.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !pulsando) lupa.style.display = 'none'; });
+
+/* F3 */
+const t3 = $('f3Tira');
+for (let i = 0; i < 14; i++) t3.append(foto(i));
+const bordes = () => {
+  const izq = t3.scrollLeft > 2, der = t3.scrollLeft + t3.clientWidth < t3.scrollWidth - 2;
+  t3.style.setProperty('--izq', izq ? '40px' : '0px');
+  t3.style.setProperty('--der', der ? '40px' : '0px');
+};
+t3.addEventListener('scroll', bordes, { passive: true });
+new ResizeObserver(bordes).observe(t3);
+
+/* D1 */
+const texto = (ciudad) => ['Si miras hacia arriba…', '', `📍 ${ciudad || '—'}, España`, '📅 Noviembre, 2026', '📷 Fujifilm X half', '', `#streetphotography #${(ciudad || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9_]/g, '')}`];
+let d1Antes = texto($('d1Ciudad').value);
+const pintaD1 = (lineas, cambios = new Set()) => {
+  $('d1Post').replaceChildren(...lineas.flatMap((l, i) => {
+    const s = document.createElement('span'); s.textContent = l || ' ';
+    if (cambios.has(i)) s.className = 'cambia';
+    return i < lineas.length - 1 ? [s, document.createTextNode('\n')] : [s];
+  }));
+  if (cambios.size) requestAnimationFrame(() => requestAnimationFrame(() => $('d1Post').querySelectorAll('.cambia').forEach((s) => { setTimeout(() => s.classList.remove('cambia'), calma() ? 900 : 350); })));
+};
+pintaD1(d1Antes);
+$('d1Ciudad').addEventListener('input', () => {
+  const ahora = texto($('d1Ciudad').value);
+  pintaD1(ahora, new Set(ahora.map((l, i) => (l !== d1Antes[i] ? i : -1)).filter((i) => i >= 0)));
+  d1Antes = ahora;
+});
+
+/* D2 */
+const mio = ['Si miras hacia arriba… y no te mareas.', '', '📍 Salamanca, España', '📷 Fujifilm X half', '', '#streetphotography #salamanca'];
+const nuevo = ['Si miras hacia arriba…', '', '📍 Ávila, España', '📷 Fujifilm X half', '', '#streetphotography #avila'];
+$('d2Ver').onclick = () => {
+  const filas = [];
+  mio.forEach((l, i) => {
+    if (l === nuevo[i]) { if (l) filas.push(['', l]); return; }
+    filas.push(['sale', l]); filas.push(['entra-l', nuevo[i]]);
+  });
+  $('d2Compara').replaceChildren(...filas.map(([c, l]) => {
+    const p = document.createElement('p'); p.className = c;
+    p.innerHTML = `<b aria-hidden="true">${c === 'sale' ? '−' : c ? '+' : ''}</b>`;
+    p.append(document.createTextNode(l || ' '));
+    if (c) p.prepend(Object.assign(document.createElement('span'), { className: 'solo-lector', textContent: c === 'sale' ? 'Se quita: ' : 'Entra: ' }));
+    return p;
+  }));
+  $('d2Compara').hidden = false; $('d2Ver').hidden = true; $('d2Si').hidden = false; $('d2No').hidden = false;
+  $('d2Estado').textContent = 'Estas líneas cambiarían. ¿Sustituyes tu texto?';
+  $('d2Si').focus();
+};
+const cierraD2 = (msg) => { $('d2Compara').hidden = true; $('d2Ver').hidden = false; $('d2Si').hidden = true; $('d2No').hidden = true; $('d2Estado').textContent = msg; $('d2Ver').focus(); };
+$('d2Si').onclick = () => cierraD2('Descripción rehecha.');
+$('d2No').onclick = () => cierraD2('Se mantiene tu texto.');
+
+/* D3 */
+let d3t;
+$('d3Copiar').onclick = () => {
+  const b = $('d3Copiar');
+  b.classList.add('ok');
+  $('d3Estado').textContent = 'Copiada. Pégala en Instagram.';
+  clearTimeout(d3t);
+  d3t = setTimeout(() => b.classList.remove('ok'), 2000);
+};
+
+/* G1 */
+$('g1Cambiar').onclick = () => {
+  const b = $('g1Preparar');
+  b.classList.remove('pulso'); void b.offsetWidth; b.classList.add('pulso');
+  $('g1Estado').textContent = 'Has cambiado las fotos o el marco: prepáralas de nuevo.';
+};
+$('g1Preparar').onclick = () => { $('g1Preparar').classList.remove('pulso'); $('g1Estado').textContent = 'Fotos preparadas.'; };
+$('g1Preparar').addEventListener('animationend', () => $('g1Preparar').classList.remove('pulso'));
+
+/* G2 */
+let g2n = 3;
+const cifra = (antes, ahora) => {
+  const c = $('g2Cifra');
+  $('g2Leido').textContent = String(ahora);
+  if (calma()) { c.textContent = String(ahora); return; }
+  const r = document.createElement('span'); r.className = 'rueda' + (ahora < antes ? ' baja' : '');
+  const [arriba, abajo] = ahora > antes ? [antes, ahora] : [ahora, antes];
+  r.innerHTML = `<span>${arriba}</span><span>${abajo}</span>`;
+  c.replaceChildren(r);
+};
+$('g2Mas').onclick = () => { if (g2n < 20) { cifra(g2n, g2n + 1); g2n++; } };
+$('g2Menos').onclick = () => { if (g2n > 1) { cifra(g2n, g2n - 1); g2n--; } };
+
+/* K1 */
+$('k1Add').onclick = () => {
+  const nombre = $('k1Nombre').value.trim();
+  if (!nombre) return;
+  const li = document.createElement('li');
+  li.textContent = nombre;
+  li.className = 'nueva';
+  $('k1Lista').append(li);
+  requestAnimationFrame(() => requestAnimationFrame(() => li.classList.remove('nueva')));
+  li.scrollIntoView({ block: 'nearest' });
+  $('k1Nombre').value = '';
+};
+</script>
+</body>
+</html>

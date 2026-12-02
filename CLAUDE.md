@@ -1,0 +1,86 @@
+# ads_stills: notas para Claude
+
+PWA para preparar publicaciones de fotografía (marco 4:5, descripción y guardado). Uso y desarrollo: ver `README.md`. Requisitos originales: `PROYECTO.md` en la carpeta de iCloud (no se publica).
+
+## Cómo trabajar
+
+- Todo en español: código, nombres, textos y commits.
+- Node en `~/.local/node/bin` (no está en el PATH).
+- Pruebas: `npm test`, `npm run typecheck` y `tests/browser.html` con `npm run dev`.
+- Antes de recargar la versión compilada, borra cachés y desregistra el service worker, o verás la vieja.
+- No desplegar (push a `main`) sin preguntar: cada push publica en GitHub Pages.
+- Sin IA, servicios de pago ni nada que genere gastos.
+
+## Mejora de la interfaz (diciembre de 2026)
+
+Se aplican tres fuentes: skill `frontend-design`, skill `impeccable` (sin ejecutar su lanzador; contexto leído a mano) e ideas de Magic UI rehechas en CSS/TS (la app no usa React ni Tailwind, así que no se instala). Se trabaja por fases y cada una necesita el visto bueno del usuario.
+
+Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que expresión.
+
+### Fase 1 · Entender (hecha, 2026-12-02)
+
+- Stack: Vite + TypeScript sin framework, CSS propio, `vite-plugin-pwa` (registro en modo «prompt»).
+- Una sola pantalla: secciones Fotos, vista previa y orden, Marco y orden, Frase, Datos, Descripción y Guardar, más el diálogo «Mis cámaras». Dos columnas a partir de 700 px de ancho.
+- Sistema de diseño en `src/style.css`: cámara retro (carbón de noche, plata de día), variables de color por material, Michroma para rótulos y Jost para texto. **No hay variables de radio ni de escala de letra**: hay valores sueltos.
+- Ya cumple: mundo visual propio, dos temas, `:focus-visible`, «reducir movimiento» (`motion.ts`, `calm()`), animaciones que explican lo que pasa (obturador, contador, película).
+- El encargo original era para una app de inversiones; el usuario pidió adaptarlo a ads_stills: no aplican las reglas de colores de ganancia/pérdida ni las de modo privado.
+
+### Fase 2 · Propuestas (hecha, 2026-12-02)
+
+- `propuestas/fase2-diseno.html`, abrir con `npm run dev` en `/propuestas/fase2-diseno.html` (usa letras y texturas de la app). No se despliega: Vite solo compila `index.html`.
+- Diagnóstico: las siete secciones son la misma placa con la misma sombra; nada destaca y el visor pesa igual que los datos.
+- Plan común: 6 colores con nombre (Cuero, Placa, Tinta, Fechador, Aviso, Papel), escala de letra 14/15/17/20/24 px, radios por jerarquía 2/4/8/12/22 px, todo a la izquierda salvo visor y contador. Michroma solo para la marca y el contador.
+- Direcciones: A «Cuerpo y visor» (refinamiento, recomendada), B «Mesa de luz» (pasos y hoja de contactos), C «La publicación» (vista del resultado y ficha técnica).
+- Repaso de textos: «Recortar a 4:5 / Foto entera», «Quitar foto», «Preparar 3 fotos», «Rehacer descripción», «Empezar otra publicación» y errores que dicen cómo arreglarlo.
+
+- Elegida: **A con la descripción de C**.
+
+### Fase 3 · Aplicar (hecha, 2026-12-02, versión 0.2.0)
+
+- Código nuevo en bloques `v0.2.0` al final de `src/style.css` y de `src/main.ts`. No toca cálculos: `savePanel.invalidate` se envuelve para poner «Preparar N fotos»; `renderCaption` solo gana una llamada a `showCaptionPreview()`.
+- Variables nuevas: `--r-*` (radios) y `--t-*` (letra). Úsalas en vez de valores sueltos.
+- Ajustes sin placa: en oscuro sobre el cuero, en claro sobre una superficie plateada continua (`--trasera`), con líneas finas (`--trasera-linea`). La tapa y el visor conservan la placa: ahí va la audacia.
+- Títulos en Jost 600 20 px; Michroma solo en la marca y el contador. Fuera el flash y el visor falsos; el piloto se queda porque informa.
+- Descripción bajo la película (6 líneas en móvil, 3 en Mac/iPad, con «Editar texto»). En pantallas anchas el visor descuenta 100 px más de alto para que quepa.
+- «Mi formato» pasó a «Recortar», no «Recortar a 4:5»: las horizontales salen a 5:4 (`LANDSCAPE_RATIO`), así que «4:5» habría mentido.
+- Textos: «Quitar foto», «Empezar otra publicación», «Rehacer descripción», «Preparar N fotos», cancelado → «No se ha guardado nada…», cámara «borrada de tus cámaras».
+- Versión: `package.json` 0.2.0, visible en el pie (`__APP_VERSION__` = versión + fecha). Workbox renueva la caché solo por el hash de los archivos.
+- No se cambió el texto del lienzo «No se pudo mostrar esta foto»: en el lienzo no cabe una frase larga.
+
+- El usuario dio el visto bueno a la 0.2.0 para seguir.
+
+### Fase 4 · Auditoría (hecha, 2026-12-02)
+
+- Informe en `propuestas/fase4-auditoria.md`: **15/20**, 0 P0, 1 P1, 4 P2, 5 P3. Sin el detector de impeccable (no se ejecuta su lanzador).
+- Medido con un script en la página: contraste de texto (contra el peor punto de cada degradado y el gris 42 del cuero), toques ≥ 44 px, nombres, foco, desbordamiento a 320 px y espaciado WCAG 1.4.12. Todo el texto pasa.
+- P1 sin aplicar porque cambia el aspecto: en oscuro el borde de los campos se confunde con el cuero (1,1:1).
+- No se probó: táctil real, Safari ni lector de pantalla.
+
+- Aplicado en la **0.2.1** (bloques `v0.2.1` en `style.css`, `motion.ts` y `save-panel.ts`): `--campo-borde` (#8a847a en oscuro, 3,8:1 frente al cuero), contador con texto `.solo-lector` y revelado sin `blur` y con `decoding="async"`. `setCounter` se tocó por dentro porque el fallo estaba en él; no afecta a ningún cálculo.
+
+### Fase 5 · Ideas de Magic UI (hecha, 2026-12-02, versión 0.3.0)
+
+- `propuestas/fase5-magicui.html` (con `npm run dev`): demos que funcionan, con interruptores de tema y de «reducir movimiento».
+- Criterio: solo lo que dice qué ha cambiado o qué acabas de hacer; 150–250 ms; nada se dispara al abrir la app.
+- Ideas: F1 la foto que entra se nota (Animated List), F2 lupa (Lens), F3 la tira avisa de que hay más (Progressive Blur como máscara), D1 resaltar la línea que cambia (Highlighter), D2 comparar antes de rehacer (Code Comparison), D3 el botón confirma que copió (Animated Subscribe Button), G1 «Preparar» late dos veces al invalidarse (Pulsating Button), G2 la cifra de «Preparar N fotos» rueda (Number Ticker), K1 la cámara añadida se señala (Animated List).
+- Recomendadas: D3, G1, F3, F1, D1 (coste bajo). F2 choca con el arrastre del encuadre en el móvil.
+- Ya tenía equivalentes: contador de tambor, revelado, reordenado, avance de película, obturador, piloto, luz de laboratorio, dial con reflejo.
+- Descartado: fondos, texto que se mueve solo, botones con brillo, resplandores, confeti, maquetas de marketing y cursores.
+- El cuero es negro en los dos temas: el texto encima usa `--sobre-cuero` (corregido también en `fase2-diseno.html`).
+- Las versiones 0.2.0 y 0.2.1 no están desplegadas ni guardadas en git.
+
+- El usuario eligió **todas**. Aplicadas en la 0.3.0:
+  - Bloques `v0.3.0` al final de `main.ts` y `style.css`, y módulo nuevo `src/compare.ts` (comparación por líneas, con pruebas).
+  - Se envuelven los manejadores existentes: `view.onpointer*` (lupa), `#copy.onclick`, `#regenerate.onclick` y `savePanel.invalidate`. La tira y la lista de cámaras se vigilan con `MutationObserver`. `showCaptionPreview` delega en `pintarVistaPrevia`.
+  - F1: «nueva» = miniatura que se está revelando y no se había visto. Lleva filo discontinuo, distinto del continuo de la elegida, y «(nueva)» en su nombre accesible. Se olvida al tocar la tira.
+  - F2: la lupa amplía el lienzo de la vista previa (1080 px), no la foto final. Con el dedo: pulsación larga de 450 ms sin moverse más de 8 px; si te mueves antes, es arrastrar el encuadre. Mientras la lupa está abierta no se reencuadra.
+  - D1: solo resalta cuando el cambio viene de un campo de datos (oyente en fase de captura + `setTimeout`, porque un microtask llegaría tarde).
+  - G1: late solo si había fotos preparadas. G2: rueda solo al cambiar el número, nunca al abrir.
+- **Fallo corregido de paso (existía desde la 0.1.0):** `cameraPanel.write(data)` copiaba todos los campos en `choice` y `readData()` los volvía a esparcir. La frase, la ciudad, el país, el mes y el año se quedaban con el valor de cuando se abrió la app. Ahora `write` guarda solo la cámara (`camera-panel.ts`).
+- Probado en el navegador: todas las ideas, en móvil y escritorio. El gesto táctil de la lupa se probó con eventos sintéticos, no en un iPhone.
+
+### Pendiente
+
+- Que el usuario pruebe la 0.3.0 en el iPhone, el iPad y el Mac, sobre todo la lupa con el dedo.
+- P2 sin aplicar porque cambian el aspecto: el foco de la miniatura elegida y `--mark` algo más oscuro en claro. P3 en `propuestas/fase4-auditoria.md`.
+- Nada está desplegado ni guardado en git (0.2.0 a 0.3.0).

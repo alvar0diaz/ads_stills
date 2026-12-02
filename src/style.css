@@ -292,3 +292,175 @@ progress::-moz-progress-bar { background: #d6331f; }
   .strip { justify-content: safe center; }
   #outputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 }
+
+/* ===== v0.2.0: dirección A («Cuerpo y visor») con la descripción de la C =====
+   La cámara son dos piezas: la tapa y el visor. Los ajustes son la pantalla
+   trasera: sin placa ni sombra, separados por una línea fina. En claro van sobre
+   una sola superficie plateada para que el texto no quede sobre el cuero negro. */
+:root {
+  /* Radios por jerarquía: cuanto más grande la pieza, más redonda. */
+  --r-pelicula: 2px; --r-pieza: 4px; --r-tecla: 8px; --r-placa: 12px; --r-tapa: 22px;
+  /* Escala de letra (Jost, base 17 px). */
+  --t-ayuda: 14px; --t-etiqueta: 15px; --t-texto: 17px; --t-bloque: 20px; --t-marca: 24px;
+  --trasera: transparent; --trasera-linea: rgb(255 255 255 / .12);
+}
+:root[data-theme="light"] { --trasera: var(--metal); --trasera-linea: rgb(0 0 0 / .16); }
+
+h1 { font-size: var(--t-marca); }
+/* Michroma queda para la marca y el contador; los títulos, en Jost. */
+h2 { font: 600 var(--t-bloque)/1.3 var(--text); letter-spacing: 0; text-shadow: none; }
+.soft { font-size: var(--t-ayuda); }
+label, .errors, .notice, header > p { font-size: var(--t-etiqueta); }
+
+/* Fuera el adorno que no informa; el piloto se queda (dice si se guarda el borrador). */
+.flash, .finder { display: none; }
+
+.columns { gap: 0; }
+.columns > section:not(.stage) {
+  background: var(--trasera); border: 0; border-top: 1px solid var(--trasera-linea);
+  border-radius: 0; box-shadow: none; padding: 18px 14px;
+}
+.columns > section:first-child { border-top: 0; border-radius: var(--r-placa); }
+.stage { margin-block: 18px; }
+.stage + section { border-top: 0; border-radius: var(--r-placa) var(--r-placa) 0 0; }
+.columns > section:has(+ footer) { border-radius: 0 0 var(--r-placa) var(--r-placa); }
+footer { margin-top: 18px; }
+
+/* Recortar / Foto entera: un selector de dos posiciones. */
+.segmento { gap: 0; flex-wrap: nowrap; }
+.segmento > * { min-width: 0; }
+.segmento > :first-child { border-radius: var(--r-tecla) 0 0 var(--r-tecla); }
+.segmento > :last-child { border-radius: 0 var(--r-tecla) var(--r-tecla) 0; border-left: 0; }
+.segmento .toggle[aria-pressed="true"] {
+  border-color: var(--edge); box-shadow: inset 0 2px 5px rgb(0 0 0 / .6), inset 0 -3px 0 var(--mark);
+}
+
+/* Radios sueltos llevados a la escala. */
+.strip, .counter, progress { border-radius: var(--r-pieza); }
+.strip button { border-radius: var(--r-pelicula); }
+input[type="range"]::-webkit-slider-thumb { border-radius: var(--r-pieza); }
+input[type="range"]::-moz-range-thumb { border-radius: var(--r-pieza); }
+
+/* La descripción tal como saldrá, bajo la película. Solo con fotos. */
+.post-text { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.strip[hidden] + .post-text { display: none; }
+.post-text p {
+  width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--t-texto); line-height: 1.45;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
+}
+
+@media (min-width: 700px) and (min-height: 500px) {
+  .columns { row-gap: 0; column-gap: 18px; }
+  .stage { margin-block: 0; }
+  .columns > section:first-child { border-radius: var(--r-placa) var(--r-placa) 0 0; }
+  .stage + section { border-top: 1px solid var(--trasera-linea); border-radius: 0; }
+  /* Tres líneas y el botón al lado: el visor pierde lo mínimo. */
+  .post-text { flex-direction: row; align-items: flex-end; gap: 12px; }
+  .post-text p { -webkit-line-clamp: 3; }
+  .post-text button { flex: none; }
+  #view {
+    width: min(100%, max(220px, calc((100vh - 425px) * .8)));
+    width: min(100%, max(220px, calc((100dvh - 425px) * .8)));
+  }
+}
+/* ===== fin v0.2.0 ===== */
+
+/* ===== v0.2.1: arreglos de la auditoría (propuestas/fase4-auditoria.md) ===== */
+/* P1: en oscuro el campo se confundía con el cuero (1,1:1). El filo claro da
+   ≥ 3:1 frente al cuero y frente al interior del campo. En claro ya bastaba. */
+:root { --campo-borde: #8a847a; }
+:root[data-theme="light"] { --campo-borde: var(--edge); }
+input[type="text"], textarea, select { border-color: var(--campo-borde); }
+
+/* P2: texto solo para el lector de pantalla (el contador «Foto 2 de 3»). */
+.solo-lector {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* P2: revelado sin desenfoque. El blur sobre 20 fotos grandes daba tirones;
+   el papel que se aclara y el contraste que sube bastan para el efecto. */
+@keyframes develop {
+  0% { filter: contrast(.08) brightness(1.95) sepia(1) saturate(.3); }
+  30% { filter: contrast(.35) brightness(1.6) sepia(.95) saturate(.5); }
+  70% { filter: contrast(.85) brightness(1.12) sepia(.4) saturate(.85); }
+  100% { filter: none; }
+}
+/* ===== fin v0.2.1 ===== */
+
+/* ===== v0.3.0: ideas de Magic UI que dicen qué ha cambiado (propuestas/fase5-magicui.html) =====
+   Duraciones de 150–250 ms. Con «reducir movimiento», nada se desplaza: queda el estado fijo. */
+:root {
+  --rapido: 180ms; --medio: 240ms; --salida: cubic-bezier(.2, .7, .25, 1);
+  /* Tinte de «esto acaba de cambiar», sacado del fechador. */
+  --cambio: color-mix(in srgb, var(--mark) 28%, transparent);
+}
+:root[data-theme="light"] { --cambio: color-mix(in srgb, var(--mark) 18%, transparent); }
+
+/* F1: la foto nueva entra desde la derecha y queda marcada (discontinuo, para no
+   confundirse con la elegida, que lleva filo continuo). */
+.strip button.entra { animation: entra var(--medio) var(--salida) both; }
+@keyframes entra { from { transform: translateX(14px); opacity: 0; } }
+.strip button.recien:not([aria-pressed="true"]) { outline: 2px dashed var(--stamp); outline-offset: 1px; }
+
+/* F2: lupa. */
+#view { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.lupa {
+  position: absolute; z-index: 2; width: 140px; height: 140px; border-radius: 50%; pointer-events: none;
+  border: 2px solid var(--stamp); box-shadow: 0 6px 16px rgb(0 0 0 / .55); background: var(--field);
+}
+.lupa-hint { display: none; }
+@media (pointer: coarse) { .lupa-hint { display: block; } }
+
+/* F3: la tira se difumina solo por el lado donde quedan fotos ocultas. */
+@property --izq { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --der { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.strip {
+  mask-image: linear-gradient(90deg, transparent, #000 var(--izq), #000 calc(100% - var(--der)), transparent);
+  transition: --izq var(--rapido), --der var(--rapido);
+}
+
+/* D1: la línea que acaba de cambiar en la vista bajo la foto. */
+.post-text p span { border-radius: var(--r-pieza); transition: background-color var(--medio) ease-out; }
+.post-text p .cambia { background-color: var(--cambio); transition-duration: 0ms; }
+
+/* D2: comparación antes de rehacer. El signo (− / +) y el tachado no dependen del color. */
+.compara {
+  display: flex; flex-direction: column; gap: 2px; padding: 8px; font-size: var(--t-etiqueta);
+  background: var(--field); color: var(--ink); border: 1px solid var(--campo-borde); border-radius: var(--r-tecla);
+}
+.compara p { white-space: pre-wrap; overflow-wrap: anywhere; padding: 2px 6px; border-radius: var(--r-pieza); }
+.compara .sale { text-decoration: line-through; color: var(--soft); }
+.compara .entra { background: var(--cambio); }
+.compara b { display: inline-block; width: 1.2em; font-weight: 600; }
+
+/* D3: el botón confirma en su sitio. */
+.copiar { display: grid; }
+.copiar > span { grid-area: 1 / 1; transition: opacity var(--rapido), transform var(--rapido) var(--salida); }
+.copiar .hecho { opacity: 0; transform: translateY(6px); }
+.copiar.ok .normal { opacity: 0; transform: translateY(-6px); }
+.copiar.ok .hecho { opacity: 1; transform: none; }
+
+/* G1: «Preparar» late dos veces cuando lo preparado deja de valer. */
+#prepare.pulso { animation: pulso 400ms ease-out 2; }
+@keyframes pulso { from { box-shadow: 0 0 0 0 var(--stamp); } to { box-shadow: 0 0 0 10px transparent; } }
+
+/* G2: la cifra de «Preparar N fotos» rueda al cambiar. */
+.cifra { display: inline-block; height: 1.2em; line-height: 1.2; overflow: hidden; vertical-align: top; font-variant-numeric: tabular-nums; }
+.cifra .rueda { display: flex; flex-direction: column; animation: rueda var(--medio) var(--salida) both; }
+.cifra .rueda.baja { animation-name: rueda-baja; }
+@keyframes rueda { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes rueda-baja { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+
+/* K1: la cámara añadida o editada se señala y se apaga. */
+#cameraList li { transition: background-color var(--medio) ease-out 600ms; border-radius: var(--r-tecla); }
+#cameraList li.nueva { background-color: var(--cambio); transition-duration: 0ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --rapido: 0ms; --medio: 0ms; }
+  .strip button.entra, .cifra .rueda { animation: none; }
+  .cifra .rueda { transform: translateY(-50%); }
+  .cifra .rueda.baja { transform: none; }
+  #prepare.pulso { animation: none; outline: 3px solid var(--stamp); outline-offset: 3px; }
+}
+/* ===== fin v0.3.0 ===== */

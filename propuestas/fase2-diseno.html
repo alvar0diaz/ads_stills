@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ads_stills: propuestas de diseño (fase 2)</title>
+<script>
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+</script>
+<!-- Se abre con «npm run dev» en /propuestas/fase2-diseno.html: usa las letras y texturas de la app. -->
+<link rel="stylesheet" href="/node_modules/@fontsource/jost/latin-400.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/jost/latin-500.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/jost/latin-600.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/michroma/latin-400.css">
+<style>
+/* ---------- Plan común: los mismos materiales de la app, ahora con escala ---------- */
+:root {
+  color-scheme: dark;
+  /* Seis colores con nombre */
+  --cuero: #161616;
+  --placa-hi: #4e4944; --placa: #443f3b; --placa-lo: #36322f; --canto: #171514;
+  --tinta: #efebe3; --tinta-suave: #c9c3b9;
+  --fechador: #ff9a3c;
+  --aviso: #ffbcae;
+  --papel: #ffffff;
+  /* Derivados */
+  --campo: #211f1d; --tecla-hi: #575149; --tecla-lo: #36322e; --sombra-tecla: #100f0e;
+  --brillo: rgb(255 255 255 / .17); --grabado: 0 -1px 0 rgb(0 0 0 / .7);
+  --mesa: #1d1b19; --mesa-luz: #2b2825;
+  --sobre-cuero: #efebe3; --sobre-cuero-suave: #c9c3b9;
+  /* Escala de letra (Jost, base 17 px, razón ~1,2) */
+  --t-ayuda: .8235rem;  /* 14 px */
+  --t-etiqueta: .8824rem; /* 15 px */
+  --t-texto: 1rem;      /* 17 px */
+  --t-bloque: 1.1765rem;/* 20 px */
+  --t-marca: 1.4118rem; /* 24 px */
+  /* Radios por jerarquía */
+  --r-pelicula: 2px; --r-pieza: 4px; --r-tecla: 8px; --r-placa: 12px; --r-tapa: 22px;
+  --grabada: "Michroma", "Avenir Next", sans-serif;
+  --texto: "Jost", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --placa-hi: #e9e7e2; --placa: #d3d0ca; --placa-lo: #bbb7b0; --canto: #69645c;
+  --tinta: #1b1916; --tinta-suave: #3b3731;
+  --fechador: #a64700; --aviso: #861f12;
+  --campo: #f6f4f0; --tecla-hi: #f6f4f0; --tecla-lo: #c9c5bd; --sombra-tecla: #6f6a62;
+  --brillo: rgb(255 255 255 / .75); --grabado: 0 1px 0 rgb(255 255 255 / .7);
+  --mesa: #e4e6e8; --mesa-luz: #f7f8f9;
+}
+html { font-size: 17px; background: var(--cuero) url("/src/assets/leather.png") repeat; background-size: 128px; }
+body { margin: 0; color: var(--tinta); font: var(--t-texto)/1.5 var(--texto); }
+* { box-sizing: border-box; }
+h1, h2, h3, p, ul, ol, dl, figure { margin: 0; }
+:focus-visible { outline: 2px solid var(--fechador); outline-offset: 2px; }
+
+.pagina { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; display: flex; flex-direction: column; gap: 40px; }
+.hoja {
+  background: var(--placa); color: var(--tinta); border: 1px solid var(--canto); border-radius: var(--r-placa);
+  padding: 24px; display: flex; flex-direction: column; gap: 16px;
+}
+.hoja > h2 { font: 600 var(--t-marca)/1.25 var(--texto); }
+.hoja h3 { font: 600 var(--t-bloque)/1.3 var(--texto); }
+.hoja p, .hoja li { max-width: 68ch; }
+.suave { color: var(--tinta-suave); }
+.cabecera { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.cabecera h1 { font: 400 var(--t-marca)/1.3 var(--grabada); color: var(--sobre-cuero); }
+.cabecera p { max-width: 68ch; }
+.cabecera .suave { color: var(--sobre-cuero-suave); }
+.boton {
+  font: 500 var(--t-texto)/1.2 var(--texto); min-height: 44px; padding: 10px 16px; border-radius: var(--r-tecla);
+  color: var(--tinta); border: 1px solid var(--canto); cursor: pointer;
+  background: linear-gradient(180deg, var(--tecla-hi), var(--tecla-lo)); box-shadow: inset 0 1px 0 var(--brillo), 0 2px 0 var(--sombra-tecla);
+}
+
+/* Paleta */
+.paleta { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; list-style: none; padding: 0; }
+.paleta li { display: flex; flex-direction: column; gap: 6px; }
+.muestra { height: 64px; border-radius: var(--r-tecla); border: 1px solid var(--canto); }
+.paleta b { font-weight: 600; }
+.paleta small { color: var(--tinta-suave); font-size: var(--t-ayuda); font-variant-numeric: tabular-nums; }
+.escala { display: flex; flex-direction: column; gap: 8px; }
+.escala p { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+.escala small { color: var(--tinta-suave); font-size: var(--t-ayuda); min-width: 9ch; font-variant-numeric: tabular-nums; }
+.radios { display: flex; gap: 16px; flex-wrap: wrap; list-style: none; padding: 0; }
+.radios li { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font-size: var(--t-etiqueta); }
+.radios span { width: 72px; height: 52px; background: var(--placa-lo); border: 1px solid var(--canto); }
+.tabla { width: 100%; border-collapse: collapse; font-size: var(--t-etiqueta); }
+.tabla th, .tabla td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--canto); }
+.tabla th { font-weight: 600; }
+.tabla-envoltura { overflow-x: auto; }
+.lista { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+
+/* ---------- Direcciones ---------- */
+.direccion { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 820px) { .direccion { grid-template-columns: 1fr; } }
+.ficha { display: flex; flex-direction: column; gap: 12px; }
+.ficha dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; font-size: var(--t-etiqueta); }
+.ficha dt { font-weight: 600; }
+
+/* Marco del teléfono */
+.movil {
+  width: 360px; max-width: 100%; height: 740px; overflow: hidden; border-radius: 36px; position: relative;
+  border: 10px solid #0a0a0a; background: var(--cuero) url("/src/assets/leather.png") repeat; background-size: 128px;
+  box-shadow: 0 0 0 1px var(--canto);
+}
+.movil .pantalla { height: 100%; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 14px; }
+
+/* Escenas de ejemplo (fotos de calle dibujadas con CSS) */
+.foto { aspect-ratio: 4 / 5; background: var(--papel); padding: 4%; display: block; }
+.foto i { display: block; width: 100%; height: 100%; }
+.e1 { background:
+  linear-gradient(180deg, transparent 58%, #2a2320 58%) 0 0 / 18% 100% no-repeat,
+  linear-gradient(180deg, transparent 40%, #3a302b 40%) 22% 0 / 16% 100% no-repeat,
+  linear-gradient(180deg, transparent 66%, #251f1c 66%) 46% 0 / 20% 100% no-repeat,
+  linear-gradient(180deg, transparent 48%, #33302c 48%) 76% 0 / 14% 100% no-repeat,
+  linear-gradient(180deg, transparent 60%, #2a2522 60%) 100% 0 / 12% 100% no-repeat,
+  linear-gradient(180deg, #284a4f, #7fa9a1); }
+.e2 { background:
+  radial-gradient(circle at 70% 28%, #f6d39a 0 7%, transparent 8%),
+  linear-gradient(180deg, transparent 70%, #3b2a22 70%),
+  linear-gradient(180deg, #c76d4a, #f0b07a 60%, #f4c99a); }
+.e3 { background:
+  linear-gradient(90deg, transparent 44%, #1a1a1a 44% 47%, transparent 47%),
+  linear-gradient(180deg, transparent 74%, #22201e 74%),
+  linear-gradient(180deg, #8a8f95, #c9ccce 55%, #9da1a4); }
+
+/* Piezas comunes de los bocetos */
+.tapa {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px;
+  border-radius: var(--r-tapa) var(--r-tapa) var(--r-placa) var(--r-placa); border: 1px solid var(--canto);
+  background: url("/src/assets/grain.png"), linear-gradient(180deg, var(--placa-hi), var(--placa) 35%, var(--placa-lo));
+  background-size: 64px, 100% 100%; background-blend-mode: soft-light, normal;
+  box-shadow: inset 0 1px 0 var(--brillo), 0 5px 14px rgb(0 0 0 / .55);
+}
+.tapa h4 { font: 400 var(--t-etiqueta)/1.3 var(--grabada); margin: 0; text-shadow: var(--grabado); }
+.dial { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--canto); flex: none;
+  background: radial-gradient(circle, #35312d 0 60%, transparent 61%), repeating-conic-gradient(#a39c91 0 5deg, #2d2a27 5deg 10deg); }
+.tecla {
+  font: 500 var(--t-etiqueta)/1.2 var(--texto); min-height: 44px; padding: 8px 12px; border-radius: var(--r-tecla);
+  color: var(--tinta); border: 1px solid var(--canto); display: grid; place-items: center; text-align: center;
+  background: linear-gradient(180deg, var(--tecla-hi), var(--tecla-lo)); box-shadow: inset 0 1px 0 var(--brillo), 0 2px 0 var(--sombra-tecla);
+}
+.tecla.principal { background: var(--tinta); color: var(--cuero); font-weight: 600; box-shadow: 0 2px 0 var(--sombra-tecla); }
+:root[data-theme="light"] .tecla.principal { color: var(--campo); }
+.contador { align-self: center; padding: 1px 10px; border-radius: var(--r-pieza); background: #0c0b0a; color: #ff9a3c;
+  font: 400 .75rem/2 var(--grabada); font-variant-numeric: tabular-nums; }
+.tira { display: flex; gap: 8px; padding: 14px 10px; border-radius: var(--r-pieza); background: #0c0b0a;
+  --agujeros: repeating-linear-gradient(90deg, #8d867c 0 6px, transparent 6px 15px);
+  background-image: var(--agujeros), var(--agujeros); background-repeat: repeat-x; background-size: 15px 5px;
+  background-position: 5px 4px, 5px calc(100% - 4px); }
+.tira .foto { width: 48px; padding: 2px; border-radius: var(--r-pelicula); flex: none; }
+.tira .sel { outline: 3px solid #ff9a3c; outline-offset: 1px; }
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-etiqueta); color: var(--tinta-suave); }
+.campo span.valor { min-height: 44px; padding: 10px; border-radius: var(--r-tecla); background: var(--campo); color: var(--tinta);
+  border: 1px solid var(--canto); font-size: var(--t-texto); box-shadow: inset 0 2px 5px rgb(0 0 0 / .45); }
+.deslizador { height: 44px; display: flex; align-items: center; position: relative; }
+.deslizador::before { content: ""; width: 100%; height: 8px; border-radius: var(--r-pieza); background: #100f0e; }
+.deslizador::after { content: ""; position: absolute; left: var(--x, 30%); width: 38px; height: 30px; border-radius: 6px; border: 1px solid var(--canto);
+  background: repeating-linear-gradient(90deg, #ebe7df 0 2px, #827c73 2px 4px); }
+
+/* --- A · Cuerpo y visor --- */
+.dA .visor { padding: 16px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--r-placa); border: 1px solid var(--canto);
+  background: url("/src/assets/grain.png"), linear-gradient(180deg, var(--placa-hi), var(--placa) 35%, var(--placa-lo));
+  background-size: 64px, 100% 100%; background-blend-mode: soft-light, normal; box-shadow: inset 0 1px 0 var(--brillo), 0 5px 14px rgb(0 0 0 / .55); }
+.dA .visor .foto { box-shadow: 0 0 0 6px #0c0b0a, 0 0 0 7px rgb(255 255 255 / .12); }
+.dA .trasera { display: flex; flex-direction: column; gap: 0; color: var(--tinta); }
+.dA .grupo { display: flex; flex-direction: column; gap: 10px; padding: 16px 4px; border-top: 1px solid rgb(255 255 255 / .1); }
+:root[data-theme="light"] .dA .trasera { background: var(--placa); border-radius: var(--r-placa); padding: 0 12px; border: 1px solid var(--canto); }
+:root[data-theme="light"] .dA .grupo { border-top-color: var(--canto); }
+.dA .grupo:first-child { border-top: 0; }
+.dA .grupo h5 { margin: 0; font: 600 var(--t-bloque)/1.3 var(--texto); }
+:root[data-theme="dark"] .dA .trasera { color: #efebe3; }
+.dA .segmento { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--canto); border-radius: var(--r-tecla); overflow: hidden; }
+.dA .segmento span { min-height: 44px; display: grid; place-items: center; font-size: var(--t-etiqueta); background: var(--campo); color: var(--tinta-suave); }
+.dA .segmento .on { background: var(--tecla-hi); color: var(--tinta); font-weight: 600; box-shadow: inset 0 -3px 0 var(--fechador); }
+.dA .fila { display: flex; gap: 8px; } .dA .fila > * { flex: 1; }
+
+/* --- B · Mesa de luz --- */
+.dB .movil { background: var(--mesa); }
+.dB .pantalla { gap: 12px; }
+.dB .barra { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dB .barra h4 { margin: 0; font: 400 var(--t-etiqueta)/1.3 var(--grabada); }
+.dB .contactos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 12px; border-radius: var(--r-placa);
+  background: radial-gradient(ellipse at 50% 40%, var(--mesa-luz), var(--mesa)); }
+.dB .diapo { display: flex; flex-direction: column; gap: 4px; font: 400 .7rem/1 var(--grabada); color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.dB .diapo .foto { padding: 3px; box-shadow: 0 2px 6px rgb(0 0 0 / .35); }
+.dB .diapo.sel .foto { outline: 3px solid var(--fechador); outline-offset: 3px; border-radius: var(--r-pelicula); }
+.dB .grande .foto { box-shadow: 0 8px 22px rgb(0 0 0 / .4); }
+.dB .pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; position: sticky; bottom: 0;
+  background: var(--placa); border: 1px solid var(--canto); border-radius: var(--r-placa); padding: 4px; margin-top: auto; }
+.dB .pasos span { min-height: 44px; display: grid; place-items: center; text-align: center; font-size: var(--t-ayuda); line-height: 1.2; border-radius: var(--r-tecla); color: var(--tinta-suave); }
+.dB .pasos .on { background: var(--campo); color: var(--tinta); font-weight: 600; }
+.dB .hoja-abajo { display: flex; flex-direction: column; gap: 10px; background: var(--placa); border: 1px solid var(--canto); border-radius: var(--r-placa); padding: 12px; }
+.dB .hoja-abajo h5 { margin: 0; font: 600 var(--t-bloque)/1.3 var(--texto); }
+
+/* --- C · La publicación --- */
+.dC .pantalla { gap: 0; padding: 0; }
+.dC .arriba { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; }
+.dC .arriba h4 { margin: 0; font: 400 var(--t-etiqueta)/1.3 var(--grabada); color: #efebe3; text-shadow: 0 -1px 0 rgb(0 0 0 / .7); }
+.dC .post { background: var(--campo); color: var(--tinta); display: flex; flex-direction: column; }
+.dC .post .foto { padding: 3%; }
+.dC .puntos { display: flex; justify-content: center; gap: 6px; padding: 10px 0 0; }
+.dC .puntos i { width: 6px; height: 6px; border-radius: 50%; background: var(--tinta-suave); opacity: .45; }
+.dC .puntos i.on { opacity: 1; background: var(--fechador); }
+.dC .texto-final { padding: 14px 16px 18px; white-space: pre-wrap; font-size: var(--t-texto); line-height: 1.5; position: relative; }
+.dC .texto-final .editar { position: absolute; right: 10px; top: 8px; font-size: var(--t-ayuda); }
+.dC .exif { display: grid; grid-template-columns: max-content 1fr; background: var(--placa); border-top: 1px solid var(--canto); }
+.dC .exif > * { min-height: 44px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid var(--canto); font-size: var(--t-etiqueta); }
+.dC .exif dt { color: var(--tinta-suave); }
+.dC .exif dd { margin: 0; justify-content: space-between; }
+.dC .exif dd::after { content: "›"; color: var(--tinta-suave); font-size: 1.2em; }
+.dC .acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; background: var(--placa); position: sticky; bottom: 0; border-top: 1px solid var(--canto); }
+.etiqueta-dir { font: 400 var(--t-etiqueta)/1.3 var(--grabada); color: var(--tinta-suave); }
+</style>
+</head>
+<body>
+<div class="pagina">
+
+  <header class="cabecera">
+    <div>
+      <h1>Propuestas de diseño</h1>
+      <p class="suave">ads_stills, fase 2. Tres maneras de ordenar la pantalla principal con los datos de una publicación real. Ninguna toca la app todavía.</p>
+    </div>
+    <button type="button" class="boton" id="tema">Ver en tema claro</button>
+  </header>
+
+  <!-- ===== Punto de partida ===== -->
+  <section class="hoja" aria-labelledby="hPartida">
+    <h2 id="hPartida">De dónde parto</h2>
+    <p>ads_stills es una herramienta: eliges fotos, las enmarcas, escribes el texto y guardas. Es modo «Operate»: cuenta más la rapidez y la claridad que la expresión. El mundo de la cámara (cuero, metal, fechador naranja) ya es propio y se queda en las tres direcciones. Lo que cambia es dónde se gasta.</p>
+    <p>El problema que veo ahora: <strong>las siete secciones son la misma placa de metal con la misma sombra</strong>. Es el tópico de «tarjetas iguales» con otra piel. La cámara compite consigo misma y nada destaca. Además, el visor, que es lo que importa, pesa lo mismo que «Datos de la publicación».</p>
+  </section>
+
+  <!-- ===== Plan común ===== -->
+  <section class="hoja" aria-labelledby="hPlan">
+    <h2 id="hPlan">Plan común</h2>
+    <p>Sirve para las tres direcciones. Son los colores que ya tiene la app, con nombre, y escalas que hoy no existen (hay 8 radios y 6 tamaños de letra escritos a mano).</p>
+
+    <h3>Paleta</h3>
+    <ul class="paleta">
+      <li><span class="muestra" style="background:#161616"></span><b>Cuero</b><small>#161616 en los dos temas. El fondo.</small></li>
+      <li><span class="muestra" style="background:var(--placa)"></span><b>Placa</b><small>Carbón #443f3b; plata #d3d0ca. Las piezas de la cámara.</small></li>
+      <li><span class="muestra" style="background:var(--tinta)"></span><b>Tinta</b><small>#efebe3 (oscuro); #1b1916 (claro). Texto. La versión suave es la misma tinta más gris.</small></li>
+      <li><span class="muestra" style="background:var(--fechador)"></span><b>Fechador</b><small>#ff9a3c (oscuro); #a64700 (claro). Único color vivo: lo elegido, el foco y el contador.</small></li>
+      <li><span class="muestra" style="background:var(--aviso)"></span><b>Aviso</b><small>#ffbcae (oscuro); #861f12 (claro). Solo para errores y riesgo de perder el borrador.</small></li>
+      <li><span class="muestra" style="background:#fff"></span><b>Papel</b><small>#ffffff. El marco de la foto. Nunca se tiñe: es el resultado real.</small></li>
+    </ul>
+
+    <h3>Letra</h3>
+    <div class="escala">
+      <p><small>24 px, marca</small><span style="font:400 var(--t-marca)/1.3 var(--grabada)">@ads_stills</span></p>
+      <p><small>20 px, bloque</small><span style="font:600 var(--t-bloque)/1.3 var(--texto)">Marco</span></p>
+      <p><small>17 px, texto</small><span>Si miras hacia arriba…</span></p>
+      <p><small>15 px, etiqueta</small><span style="font-size:var(--t-etiqueta)">Grosor del marco: 2 % del ancho</span></p>
+      <p><small>14 px, ayuda</small><span style="font-size:var(--t-ayuda)" class="suave">También puedes arrastrarlas a esta ventana.</span></p>
+    </div>
+    <p>Michroma solo para la marca y el contador de fotos, como un rótulo grabado. Todo lo demás, en Jost, con cifras tabulares donde haya números que cambian (contador, porcentaje, «3 de 12»).</p>
+
+    <h3>Radios</h3>
+    <ul class="radios">
+      <li><span style="border-radius:var(--r-pelicula)"></span>2 px: película</li>
+      <li><span style="border-radius:var(--r-pieza)"></span>4 px: pieza pequeña</li>
+      <li><span style="border-radius:var(--r-tecla)"></span>8 px: tecla y campo</li>
+      <li><span style="border-radius:var(--r-placa)"></span>12 px: placa</li>
+      <li><span style="border-radius:var(--r-tapa) var(--r-tapa) var(--r-placa) var(--r-placa)"></span>22 px: tapa superior</li>
+    </ul>
+    <p>Cuanto más grande la pieza, más redondo, como en el cuerpo de una cámara. Los valores sueltos de 5 y 6 px pasan a 4 u 8.</p>
+
+    <h3>Alineación</h3>
+    <p>Todo alineado a la izquierda. Solo se centran el visor y el contador, que son objetos y no texto. La descripción respeta los saltos de línea tal como saldrán en Instagram.</p>
+  </section>
+
+  <!-- ===== Correcciones ===== -->
+  <section class="hoja" aria-labelledby="hCorr">
+    <h2 id="hCorr">Lo que corregí al repasar el plan</h2>
+    <ul class="lista">
+      <li><strong>Placas iguales.</strong> Mi primer plan mantenía una placa por sección. Es la «tarjeta con sombra» repetida siete veces. Ahora la cámara (tapa y visor) es la única pieza de hardware; los ajustes van sin placa o en una sola superficie.</li>
+      <li><strong>Negro con un único acento vivo.</strong> Es uno de los tópicos de la skill. Lo mantengo porque el naranja sale del fechador de las cámaras de carrete, no de un catálogo. Pero lo limito a lo elegido, al foco y al contador: no a títulos ni adornos.</li>
+      <li><strong>Rótulos grabados en cada sección.</strong> Los títulos en Michroma con espaciado imitan la etiqueta en mayúsculas espaciadas. Pasan a Jost 600 a 20 px. Michroma se queda donde una cámara lleva grabado: el nombre y el número de foto.</li>
+      <li><strong>Números en las secciones.</strong> Pensé en numerar los bloques. Solo los numero en la dirección B, donde sí son pasos de un proceso (fotos, marco, texto, guardar).</li>
+      <li><strong>Adorno que no informa.</strong> El flash y el visor falsos de la tapa no hacen nada. En A y C se quitan; el piloto se queda porque dice si el borrador se está guardando.</li>
+      <li><strong>Escala de grises en el modo claro.</strong> La plata sobre cuero negro es correcta, pero los textos suaves sobre placa plateada rozan el mínimo. Lo mediré en la fase 4.</li>
+    </ul>
+  </section>
+
+  <!-- ===== Dirección A ===== -->
+  <section class="hoja" aria-labelledby="hA">
+    <h2 id="hA">A. Cuerpo y visor</h2>
+    <div class="direccion dA">
+      <div class="movil" role="img" aria-label="Boceto de la dirección A en un móvil">
+        <div class="pantalla">
+          <div class="tapa"><h4>@ads_stills</h4><span class="dial"></span></div>
+          <div class="visor">
+            <span class="foto"><i class="e1"></i></span>
+            <span class="contador">02 / 03</span>
+            <div class="tira"><span class="foto"><i class="e2"></i></span><span class="foto sel"><i class="e1"></i></span><span class="foto"><i class="e3"></i></span></div>
+          </div>
+          <div class="trasera">
+            <div class="grupo">
+              <h5>Marco</h5>
+              <div class="segmento"><span class="on">Recortar a 4:5</span><span>Foto entera</span></div>
+              <div class="campo">Grosor del marco: 2 % del ancho<div class="deslizador" style="--x:25%"></div></div>
+            </div>
+            <div class="grupo">
+              <h5>Orden</h5>
+              <div class="fila"><span class="tecla">Mover antes</span><span class="tecla">Mover después</span><span class="tecla">Quitar foto</span></div>
+            </div>
+            <div class="grupo">
+              <h5>Texto</h5>
+              <div class="campo">Tu frase<span class="valor">Si miras hacia arriba…</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ficha">
+        <p><strong>Refinamiento.</strong> Se queda la identidad actual y se ordena. La cámara son solo dos piezas: la tapa con el dial y el visor con la película. Debajo, los ajustes son la «pantalla trasera»: grupos con un título, separados por una línea fina, sin placa ni sombra.</p>
+        <dl>
+          <dt>Audacia</dt><dd>El visor: placa con grano, marco negro alrededor de la foto, contador naranja y tira de película. Es lo primero que se ve y lo único que brilla.</dd>
+          <dt>Cambia</dt><dd>Las secciones dejan de ser placas. «Mi formato / Sin recorte» pasan a un selector de dos opciones. Títulos en Jost. Fuera el flash y el visor falsos de la tapa.</dd>
+          <dt>Se queda</dt><dd>Orden de las secciones, dos columnas en Mac e iPad, todas las animaciones, colores y letras.</dd>
+          <dt>Coste</dt><dd>Bajo. Casi todo es CSS; no toca la lógica.</dd>
+          <dt>Riesgo</dt><dd>En tema claro la trasera necesita una superficie plateada propia para que el texto no quede sobre cuero negro.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Dirección B ===== -->
+  <section class="hoja" aria-labelledby="hB">
+    <h2 id="hB">B. Mesa de luz</h2>
+    <div class="direccion dB">
+      <div class="movil" role="img" aria-label="Boceto de la dirección B en un móvil">
+        <div class="pantalla">
+          <div class="barra"><h4>@ads_stills</h4><span class="dial"></span></div>
+          <div class="contactos">
+            <span class="diapo"><span class="foto"><i class="e2"></i></span>1</span>
+            <span class="diapo sel"><span class="foto"><i class="e1"></i></span>2</span>
+            <span class="diapo"><span class="foto"><i class="e3"></i></span>3</span>
+          </div>
+          <div class="grande"><span class="foto"><i class="e1"></i></span></div>
+          <div class="hoja-abajo">
+            <h5>2. Marco</h5>
+            <div class="campo">Grosor del marco: 2 % del ancho<div class="deslizador" style="--x:25%"></div></div>
+          </div>
+          <div class="pasos"><span>1. Fotos</span><span class="on">2. Marco</span><span>3. Texto</span><span>4. Guardar</span></div>
+        </div>
+      </div>
+      <div class="ficha">
+        <p><strong>Rediseño.</strong> La cámara se convierte en el sitio donde se revisan las fotos: una mesa de luz. Arriba, la hoja de contactos con todas las fotos numeradas en el orden del carrusel; debajo, la elegida en grande; abajo, una barra con los cuatro pasos.</p>
+        <dl>
+          <dt>Audacia</dt><dd>La hoja de contactos iluminada: el orden del carrusel se ve de un vistazo y el número de cada foto es su posición real.</dd>
+          <dt>Cambia</dt><dd>La pantalla pasa de una columna larga a cuatro pasos. El cuero solo queda en el fondo; la tapa de cámara desaparece.</dd>
+          <dt>Se queda</dt><dd>Las funciones, los textos y el revelado al preparar.</dd>
+          <dt>Coste</dt><dd>Alto. Cambia la estructura de <code>index.html</code> y la navegación por teclado, y obliga a rehacer el diseño de Mac e iPad.</dd>
+          <dt>Riesgo</dt><dd>Esconde los pasos que no estás viendo: para revisar el texto antes de guardar hay que cambiar de pestaña.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Dirección C ===== -->
+  <section class="hoja" aria-labelledby="hC">
+    <h2 id="hC">C. La publicación</h2>
+    <div class="direccion dC">
+      <div class="movil" role="img" aria-label="Boceto de la dirección C en un móvil">
+        <div class="pantalla">
+          <div class="arriba"><h4>@ads_stills</h4><span class="dial"></span></div>
+          <div class="post">
+            <span class="foto"><i class="e1"></i></span>
+            <div class="puntos"><i></i><i class="on"></i><i></i></div>
+            <div class="texto-final"><span class="tecla editar">Editar texto</span>Si miras hacia arriba…
+
+📍 Salamanca, España
+📅 Noviembre, 2026
+📷 Fujifilm X half
+
+.
+.
+.
+
+#streetphotography #salamanca</div>
+          </div>
+          <dl class="exif">
+            <dt>Lugar</dt><dd>Salamanca, España</dd>
+            <dt>Fecha</dt><dd>Noviembre de 2026</dd>
+            <dt>Cámara</dt><dd>Fujifilm X half</dd>
+            <dt>Marco</dt><dd>Recortar a 4:5, 2 %</dd>
+          </dl>
+          <div class="acciones"><span class="tecla">Copiar texto</span><span class="tecla principal">Preparar 3 fotos</span></div>
+        </div>
+      </div>
+      <div class="ficha">
+        <p><strong>Rediseño suave.</strong> La pantalla enseña lo que vas a publicar: la foto, el carrusel y la descripción tal como saldrán. Los datos se editan desde una ficha técnica, como la información de una foto en la cámara. Las acciones quedan fijas abajo.</p>
+        <dl>
+          <dt>Audacia</dt><dd>La descripción con sus saltos de línea reales, justo debajo de la foto. Ves el resultado antes de copiarlo.</dd>
+          <dt>Cambia</dt><dd>Los campos de datos pasan a filas que se abren al tocar. «Copiar» y «Preparar» siempre a mano.</dd>
+          <dt>Se queda</dt><dd>Mundo de la cámara en la cabecera y el dial; letras y colores.</dd>
+          <dt>Coste</dt><dd>Medio-alto. Las filas que se abren son interacción nueva y hay que reordenar el HTML.</dd>
+          <dt>Riesgo</dt><dd>Se pierde la tira de película y el encuadre fino queda un paso más lejos.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Textos ===== -->
+  <section class="hoja" aria-labelledby="hTextos">
+    <h2 id="hTextos">Repaso de los textos</h2>
+    <p>Valen para cualquier dirección. Cada botón dice exactamente lo que hace, y el aviso usa el mismo verbo.</p>
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead><tr><th>Ahora</th><th>Propuesta</th><th>Por qué</th></tr></thead>
+        <tbody>
+          <tr><td>Mi formato / Sin recorte</td><td>Recortar a 4:5 / Foto entera</td><td>«Mi formato» no dice qué hace; las dos opciones deben poder compararse.</td></tr>
+          <tr><td>Quitar</td><td>Quitar foto</td><td>Dice qué se quita.</td></tr>
+          <tr><td>Preparar fotos</td><td>Preparar 3 fotos</td><td>Confirma cuántas salen antes de pulsar.</td></tr>
+          <tr><td>Regenerar</td><td>Rehacer descripción</td><td>Verbo claro y objeto. El aviso pasa a «“Rehacer descripción” lo sustituye».</td></tr>
+          <tr><td>Nueva publicación</td><td>Empezar otra publicación</td><td>Es una acción que borra; el verbo lo anticipa. La confirmación se queda.</td></tr>
+          <tr><td>Hecho. Comprueba que están en su sitio y en orden.</td><td>Guardadas. Comprueba en Fotos que están en orden.</td><td>Mismo verbo que el botón «Guardar todas» y dice dónde mirar.</td></tr>
+          <tr><td>No se pudo mostrar esta foto</td><td>No se puede mostrar esta foto. Quítala y elígela de nuevo en JPEG.</td><td>El error dice cómo arreglarlo.</td></tr>
+          <tr><td>«Cámara» borrada.</td><td>«Cámara» borrada de tus cámaras.</td><td>Dice de dónde; no la quita de la publicación ya escrita.</td></tr>
+          <tr><td>Cancelado. Puedes volver a pulsar.</td><td>No se ha guardado nada. Pulsa «Guardar todas» para intentarlo otra vez.</td><td>Dice el resultado y qué botón pulsar.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="suave">Los mensajes que ya dicen qué pasa y qué hacer («Copiada. Pégala en Instagram.», «No se pudieron preparar las fotos. Cierra otras apps y vuelve a probar.») se quedan como están.</p>
+  </section>
+
+  <section class="hoja" aria-labelledby="hElegir">
+    <h2 id="hElegir">Para elegir</h2>
+    <p>Mi recomendación es <strong>A</strong>: arregla el problema real (todo pesa igual) sin cambiar cómo usas la app, y es la más barata. B y C cambian la forma de trabajar; tienen sentido si la columna larga te molesta en el móvil.</p>
+    <p>También se puede combinar: A como base y, de C, solo la descripción con su formato real.</p>
+  </section>
+</div>
+<script>
+  const boton = document.getElementById('tema');
+  const pinta = () => {
+    const oscuro = document.documentElement.dataset.theme === 'dark';
+    boton.textContent = oscuro ? 'Ver en tema claro' : 'Ver en tema oscuro';
+  };
+  boton.addEventListener('click', () => {
+    const r = document.documentElement;
+    r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
+    pinta();
+  });
+  pinta();
+</script>
+</body>
+</html>

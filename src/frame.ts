@@ -9,7 +9,7 @@ export const MARGIN_MAX = 4;
 export const MARGIN_STEP = 0.25;
 export const MARGIN_DEFAULT = 2;
 
-/** Proporción del recorte de las horizontales en «Mi formato». */
+/** Proporción del recorte de las horizontales en «Recortar» (antes «Mi formato»). */
 const LANDSCAPE_RATIO = 5 / 4;
 
 export interface Size {
@@ -20,7 +20,7 @@ export interface Size {
 export interface FrameOptions {
   /** Margen en % del ancho. */
   margin: number;
-  /** true = «Sin recorte». */
+  /** true = «Foto entera» (antes «Sin recorte»). */
   original: boolean;
   /** Encuadre sobre el eje con holgura: 0 = principio, 0,5 = centrado, 1 = final. */
   position: number;
@@ -79,7 +79,7 @@ export function geometry(photo: Size, canvasWidth: number, options: FrameOptions
   const boxRatio = boxW / boxH;
   let sw = photo.width;
   let sh = photo.height;
-  // En «Sin recorte» se usa la foto entera: el redondeo de la caja no recorta.
+  // En «Foto entera» (antes «Sin recorte») se usa la foto entera: el redondeo de la caja no recorta.
   if (!options.original) {
     if (ratio > boxRatio) sw = photo.height * boxRatio;
     else sh = photo.width / boxRatio;

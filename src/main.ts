@@ -7,9 +7,10 @@ import { Autosave } from './autosave';
 import { createCameraPanel } from './camera-panel';
 import { suggestedTags } from './cameras';
 import { CaptionEditor, MONTHS, buildCaption, type CaptionData } from './caption';
+import { compararLineas, lineasNuevas } from './compare';
 import { MAX_PHOTOS, admit, moveSelected, removeSelected, type Carousel } from './carousel';
 import { develop, elapsed, markFresh } from './develop';
-import { advanceFilm, measure, pilotLamp, setCounter, sheen, shutter, slideFrom } from './motion';
+import { advanceFilm, calm, measure, pilotLamp, setCounter, sheen, shutter, slideFrom } from './motion';
 import { DraftStore, type DraftState } from './draft';
 import { createDropZone } from './dropzone';
 import {
@@ -392,6 +393,7 @@ function renderCaption(): void {
   if (captionArea.value !== editor.text) captionArea.value = editor.text;
   byId('staleBox').hidden = !editor.stale;
   byId('regenerate').hidden = !editor.edited;
+  showCaptionPreview(); // v0.2.0
 }
 
 function dataChanged(): void {
@@ -413,7 +415,7 @@ captionArea.oninput = () => {
 };
 byId('regenerate').onclick = () => {
   editor.regenerate();
-  byId('copyStatus').textContent = 'Descripción regenerada.';
+  byId('copyStatus').textContent = 'Descripción rehecha.';
   renderCaption();
   autosave.schedule();
 };
@@ -486,7 +488,7 @@ async function restoreDraft(): Promise<number> {
 }
 
 byId('newPost').onclick = async () => {
-  if (!confirm('¿Empezar una publicación nueva? Se borran las fotos y los textos actuales.')) return;
+  if (!confirm('¿Empezar otra publicación? Se borran las fotos y los textos actuales.')) return;
   carousel = { items: [], selected: 0 };
   writeFields(emptyFields());
   editor.restore(buildCaption(readData()), { text: '', base: null });
@@ -516,12 +518,12 @@ async function start(): Promise<void> {
     canSave = lost === 0;
     if (lost) {
       byId('draftStatus').textContent =
-        `Fotos del borrador sin recuperar: ${lost}. Cierra y vuelve a abrir la app, o pulsa «Nueva publicación». Mientras tanto no se guarda nada.`;
+        `Fotos del borrador sin recuperar: ${lost}. Cierra y vuelve a abrir la app, o pulsa «Empezar otra publicación». Mientras tanto no se guarda nada.`;
     }
   } catch (error) {
     console.error(error);
     byId('draftStatus').textContent =
-      'No se pudo leer el borrador. No se guardará nada hasta que cierres y abras la app, o pulses «Nueva publicación».';
+      'No se pudo leer el borrador. No se guardará nada hasta que cierres y abras la app, o pulses «Empezar otra publicación».';
   }
   render();
   renderCaption();
@@ -544,4 +546,308 @@ new ResizeObserver(() => {
   document.documentElement.style.setProperty('--cap-h', `${cap.offsetHeight}px`);
 }).observe(cap);
 startServiceWorker(() => autosave.flush());
+
+/* ===== v0.2.0: dirección A con la descripción de C =====
+   Envuelve funciones existentes; no cambia ningún cálculo. */
+
+/** La descripción tal como saldrá, bajo la foto. */
+function showCaptionPreview(): void {
+  pintarVistaPrevia(); // v0.3.0: resalta la línea que cambia
+}
+byId('editCaption').onclick = () => {
+  captionArea.focus({ preventScroll: true });
+  captionArea.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+};
+
+/** «Preparar N fotos»: confirma cuántas saldrán antes de pulsar. */
+function labelPrepare(): void {
+  const n = carousel.items.length;
+  byId('prepare').textContent = n === 0 ? 'Preparar fotos' : n === 1 ? 'Preparar 1 foto' : `Preparar ${n} fotos`;
+}
+const invalidateBase = savePanel.invalidate;
+savePanel.invalidate = () => {
+  invalidateBase();
+  labelPrepare();
+};
+/* ===== fin v0.2.0 ===== */
+
+/* ===== v0.3.0: ideas de Magic UI que dicen qué ha cambiado =====
+   Envuelve manejadores existentes y vigila el DOM; no toca ningún cálculo. */
+
+/* --- D1: la línea de la descripción que cambia se tiñe un instante --- */
+let vistaAnterior = '';
+/** Verdadero mientras se atiende un cambio de los datos (no del texto retocado). */
+let cambioDeDatos = false;
+const CAMPOS_DE_DATOS = new Set<string>([...TEXT_FIELDS, 'month', 'cameraSelect', 'camera']);
+const marcarCambioDeDatos = (event: Event) => {
+  if (!CAMPOS_DE_DATOS.has((event.target as HTMLElement).id)) return;
+  cambioDeDatos = true;
+  // Un microtask se ejecutaría antes que el oyente del propio campo.
+  setTimeout(() => (cambioDeDatos = false));
+};
+document.addEventListener('input', marcarCambioDeDatos, true);
+document.addEventListener('change', marcarCambioDeDatos, true);
+
+function pintarVistaPrevia(): void {
+  const texto = captionArea.value;
+  const lineas = texto.split('\n');
+  const nuevas = cambioDeDatos ? lineasNuevas(vistaAnterior, texto) : new Set<number>();
+  // Si cambia todo (texto nuevo), no se resalta nada.
+  if (nuevas.size === lineas.length) nuevas.clear();
+  vistaAnterior = texto;
+  const destino = byId('captionPreviewText');
+  destino.replaceChildren(
+    ...lineas.flatMap((linea, i) => {
+      const span = document.createElement('span');
+      span.textContent = linea;
+      if (nuevas.has(i)) span.className = 'cambia';
+      return i < lineas.length - 1 ? [span, '\n'] : [span];
+    }),
+  );
+  if (nuevas.size) {
+    setTimeout(() => destino.querySelectorAll('.cambia').forEach((el) => el.classList.remove('cambia')), calm() ? 900 : 350);
+  }
+  // Cualquier cambio del texto deja vieja la comparación de «Rehacer descripción».
+  byId('compareBox').hidden = true;
+}
+
+/* --- D2: ver qué cambia antes de rehacer la descripción --- */
+const regenerateButton = byId<HTMLButtonElement>('regenerate');
+const regenerateBase = regenerateButton.onclick!;
+regenerateButton.onclick = (event) => {
+  const pasos = compararLineas(captionArea.value, buildCaption(readData()));
+  if (pasos.every((paso) => paso.tipo === 'igual')) {
+    regenerateBase.call(regenerateButton, event);
+    return;
+  }
+  byId('compareLines').replaceChildren(
+    ...pasos.map((paso) => {
+      const linea = document.createElement('p');
+      if (paso.tipo !== 'igual') {
+        linea.className = paso.tipo;
+        const signo = document.createElement('b');
+        signo.setAttribute('aria-hidden', 'true');
+        signo.textContent = paso.tipo === 'sale' ? '−' : '+';
+        const leido = document.createElement('span');
+        leido.className = 'solo-lector';
+        leido.textContent = paso.tipo === 'sale' ? 'Se quita: ' : 'Entra: ';
+        linea.append(signo, leido);
+      }
+      linea.append(paso.linea || ' ');
+      return linea;
+    }),
+  );
+  byId('compareBox').hidden = false;
+  regenerateButton.hidden = true;
+  byId('copyStatus').textContent = 'Estas líneas cambiarían. ¿Sustituyes tu texto?';
+  byId('compareYes').focus();
+};
+byId('compareYes').onclick = (event) => {
+  byId('compareBox').hidden = true;
+  regenerateBase.call(regenerateButton, event);
+  byId('copy').focus();
+};
+byId('compareNo').onclick = () => {
+  byId('compareBox').hidden = true;
+  regenerateButton.hidden = false;
+  byId('copyStatus').textContent = 'Se mantiene tu texto.';
+  regenerateButton.focus();
+};
+
+/* --- D3: el botón confirma que ha copiado --- */
+const copyButton = byId<HTMLButtonElement>('copy');
+const copyBase = copyButton.onclick!;
+let copiadaHasta: number | undefined;
+copyButton.onclick = async (event) => {
+  await copyBase.call(copyButton, event);
+  if (!byId('copyStatus').textContent?.startsWith('Copiada')) return;
+  copyButton.classList.add('ok');
+  clearTimeout(copiadaHasta);
+  copiadaHasta = window.setTimeout(() => copyButton.classList.remove('ok'), 2000);
+};
+
+/* --- G1 y G2: «Preparar» late si hay que repetir y su cifra rueda --- */
+const prepareButton = byId<HTMLButtonElement>('prepare');
+let fotosAntes: number | undefined;
+function latir(): void {
+  prepareButton.classList.remove('pulso');
+  void prepareButton.offsetWidth; // reinicia la animación
+  prepareButton.classList.add('pulso');
+}
+prepareButton.addEventListener('click', () => prepareButton.classList.remove('pulso'));
+prepareButton.addEventListener('animationend', () => prepareButton.classList.remove('pulso'));
+
+function contarFotos(): void {
+  const n = carousel.items.length;
+  const antes = fotosAntes;
+  fotosAntes = n;
+  // Solo rueda al cambiar, nunca al abrir la app ni al vaciar.
+  if (!n || !antes || antes === n || calm()) return;
+  const rueda = document.createElement('span');
+  rueda.className = n > antes ? 'rueda' : 'rueda baja';
+  const [arriba, abajo] = n > antes ? [antes, n] : [n, antes];
+  for (const valor of [arriba, abajo]) rueda.append(Object.assign(document.createElement('span'), { textContent: String(valor) }));
+  const cifra = Object.assign(document.createElement('span'), { className: 'cifra' });
+  cifra.setAttribute('aria-hidden', 'true');
+  cifra.append(rueda);
+  const leido = Object.assign(document.createElement('span'), { className: 'solo-lector', textContent: String(n) });
+  prepareButton.replaceChildren('Preparar ', cifra, leido, n === 1 ? ' foto' : ' fotos');
+}
+
+const invalidate020 = savePanel.invalidate;
+savePanel.invalidate = () => {
+  const habiaPreparadas = !byId('results').hidden;
+  invalidate020();
+  if (habiaPreparadas && carousel.items.length) latir();
+  contarFotos();
+};
+
+/* --- F1 y F3: la foto que entra se nota; la tira avisa de que hay más --- */
+const strip = byId('strip');
+const conocidas = new Set<string>();
+const recientes = new Set<string>();
+
+function bordesTira(): void {
+  const izquierda = strip.scrollLeft > 2;
+  const derecha = strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 2;
+  strip.style.setProperty('--izq', izquierda ? '32px' : '0px');
+  strip.style.setProperty('--der', derecha ? '32px' : '0px');
+}
+
+new MutationObserver(() => {
+  for (const button of strip.querySelectorAll<HTMLButtonElement>('button')) {
+    const id = button.dataset.id!;
+    if (!conocidas.has(id)) {
+      conocidas.add(id);
+      // Recién cargada = se está revelando (las del borrador no se revelan).
+      if (button.querySelector('canvas')?.classList.contains('developing')) {
+        recientes.add(id);
+        button.classList.add('entra');
+      }
+    }
+    if (recientes.has(id)) {
+      button.classList.add('recien');
+      button.setAttribute('aria-label', `${button.getAttribute('aria-label')} (nueva)`);
+    }
+  }
+  bordesTira();
+}).observe(strip, { childList: true });
+
+// En cuanto tocas la tira, las nuevas dejan de serlo.
+const olvidarRecientes = () => {
+  recientes.clear();
+  strip.querySelectorAll('.recien').forEach((el) => el.classList.remove('recien'));
+};
+strip.addEventListener('click', olvidarRecientes, true);
+strip.addEventListener('keydown', olvidarRecientes, true);
+strip.addEventListener('scroll', bordesTira, { passive: true });
+new ResizeObserver(bordesTira).observe(strip);
+
+/* --- F2: lupa sobre la vista previa (pulsación larga, o ⌥ con el ratón) --- */
+const LUPA_LADO = 140;
+const LUPA_AUMENTO = 3;
+const lupa = document.createElement('canvas');
+lupa.className = 'lupa';
+lupa.hidden = true;
+lupa.setAttribute('aria-hidden', 'true');
+view.parentElement!.append(lupa);
+
+function mostrarLupa(x: number, y: number, dedo: boolean): void {
+  const caja = view.getBoundingClientRect();
+  const px = x - caja.left;
+  const py = y - caja.top;
+  if (px < 0 || py < 0 || px > caja.width || py > caja.height) {
+    lupa.hidden = true;
+    return;
+  }
+  const ratio = devicePixelRatio || 1;
+  if (lupa.width !== LUPA_LADO * ratio) lupa.width = lupa.height = LUPA_LADO * ratio;
+  const contexto = lupa.getContext('2d')!;
+  // Se amplía el lienzo de la vista previa (1080 px de ancho), no la foto final.
+  const escala = view.width / caja.width;
+  const fuente = (LUPA_LADO / LUPA_AUMENTO) * escala;
+  contexto.fillStyle = getComputedStyle(lupa).backgroundColor;
+  contexto.fillRect(0, 0, lupa.width, lupa.height);
+  contexto.drawImage(view, px * escala - fuente / 2, py * escala - fuente / 2, fuente, fuente, 0, 0, lupa.width, lupa.height);
+  // Con el dedo, la lupa sube para que el dedo no la tape.
+  lupa.style.left = `${view.offsetLeft + px - LUPA_LADO / 2}px`;
+  lupa.style.top = `${view.offsetTop + py - LUPA_LADO / 2 - (dedo ? 90 : 0)}px`;
+  lupa.hidden = false;
+}
+
+const downBase = view.onpointerdown;
+const moveBase = view.onpointermove;
+const upBase = view.onpointerup;
+const cancelBase = view.onpointercancel;
+let pulsacion: { id: number; x: number; y: number; timer: number; lupa: boolean; arrastra: boolean } | null = null;
+
+view.onpointerdown = (event) => {
+  if (event.pointerType !== 'mouse') {
+    const id = event.pointerId;
+    pulsacion = {
+      id, x: event.clientX, y: event.clientY, lupa: false, arrastra: false,
+      timer: window.setTimeout(() => {
+        if (!pulsacion || pulsacion.id !== id || pulsacion.arrastra) return;
+        pulsacion.lupa = true;
+        mostrarLupa(pulsacion.x, pulsacion.y, true);
+      }, 450),
+    };
+  }
+  downBase?.call(view, event);
+};
+view.onpointermove = (event) => {
+  if (event.pointerType === 'mouse') {
+    if (event.altKey && !event.buttons) mostrarLupa(event.clientX, event.clientY, false);
+    else lupa.hidden = true;
+    moveBase?.call(view, event);
+    return;
+  }
+  if (!pulsacion || event.pointerId !== pulsacion.id) {
+    moveBase?.call(view, event);
+    return;
+  }
+  if (pulsacion.lupa) {
+    mostrarLupa(event.clientX, event.clientY, true);
+    return;
+  }
+  // Por debajo de 8 px aún puede ser una pulsación larga; después, es arrastrar.
+  if (!pulsacion.arrastra && Math.hypot(event.clientX - pulsacion.x, event.clientY - pulsacion.y) < 8) return;
+  pulsacion.arrastra = true;
+  clearTimeout(pulsacion.timer);
+  moveBase?.call(view, event);
+};
+const terminarPulsacion = (base: typeof upBase) => (event: PointerEvent) => {
+  if (pulsacion && event.pointerId === pulsacion.id) {
+    clearTimeout(pulsacion.timer);
+    pulsacion = null;
+    lupa.hidden = true;
+  }
+  base?.call(view, event);
+};
+view.onpointerup = terminarPulsacion(upBase);
+view.onpointercancel = terminarPulsacion(cancelBase);
+view.addEventListener('pointerleave', (event) => {
+  if (event.pointerType === 'mouse') lupa.hidden = true;
+});
+window.addEventListener('keyup', (event) => {
+  if (event.key === 'Alt') lupa.hidden = true;
+});
+
+/* --- K1: la cámara añadida o editada se señala en la lista --- */
+let camaraGuardada: string | null = null;
+byId('cameraForm').addEventListener('submit', () => (camaraGuardada = input('cameraName').value.trim()), true);
+byId('manageCameras').addEventListener('click', () => (camaraGuardada = null), true);
+new MutationObserver(() => {
+  const nombre = camaraGuardada;
+  camaraGuardada = null;
+  if (!nombre) return;
+  for (const item of byId('cameraList').children) {
+    if (item.querySelector('strong')?.textContent?.trim() !== nombre) continue;
+    item.classList.add('nueva');
+    item.scrollIntoView({ block: 'nearest' });
+    requestAnimationFrame(() => requestAnimationFrame(() => item.classList.remove('nueva')));
+  }
+}).observe(byId('cameraList'), { childList: true });
+/* ===== fin v0.3.0 ===== */
+
 void start();

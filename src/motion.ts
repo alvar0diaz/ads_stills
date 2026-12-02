@@ -31,8 +31,12 @@ export function setCounter(element: HTMLElement, text: string, label: string): v
   const previous = element.dataset.value ?? '';
   if (previous === text) return;
   element.dataset.value = text;
-  element.setAttribute('aria-label', label);
+  // v0.2.1: un aria-label en un <span> sin rol no se anuncia; va como texto oculto.
+  const spoken = document.createElement('span');
+  spoken.className = 'solo-lector';
+  spoken.textContent = label;
   element.replaceChildren(
+    spoken,
     ...[...text].map((char, i) => {
       const cell = document.createElement('span');
       cell.className = 'digit';

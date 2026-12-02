@@ -50,7 +50,7 @@ export function createSavePanel(source: Source): SavePanel {
   async function share(files: File[]): Promise<void> {
     const result = await shareFiles(files, navigator);
     if (result.status === 'shared') status.textContent = 'Hecho. Comprueba que están en su sitio y en orden.';
-    else if (result.status === 'cancelled') status.textContent = 'Cancelado. Puedes volver a pulsar.';
+    else if (result.status === 'cancelled') status.textContent = 'No se ha guardado nada. Vuelve a pulsar el botón para intentarlo.';
     else status.textContent = result.message;
   }
 
@@ -83,6 +83,7 @@ export function createSavePanel(source: Source): SavePanel {
         const button = document.createElement('button');
         const url = URL.createObjectURL(file);
         urls.push(url);
+        image.decoding = 'async'; // v0.2.1: no bloquea la página al descodificar
         image.src = url;
         // Se revelan una tras otra.
         image.className = 'developing';
