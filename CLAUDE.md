@@ -83,4 +83,4 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 
 - Que el usuario pruebe la 0.3.0 en el iPhone, el iPad y el Mac, sobre todo la lupa con el dedo.
 - P2 sin aplicar porque cambian el aspecto: el foco de la miniatura elegida y `--mark` algo más oscuro en claro. P3 en `propuestas/fase4-auditoria.md`.
-- Nada está desplegado ni guardado en git (0.2.0 a 0.3.0).
+- Desplegado el 2026-12-02 (commit f98e3d6, versión 0.3.0), con el visto bueno del usuario.
