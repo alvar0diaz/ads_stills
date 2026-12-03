@@ -99,4 +99,4 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 - Tokens: `--fondo`, `--tarjeta`, `--tinta`, `--tinta-2` (#6c6c70 / #98989f, pasan 4,5:1), `--acento` #0071e3 (blanco encima 4,6:1), `--acento-texto`, `--rojo`, vidrio `--g-*`; radios `--r-papel/mini/campo/lista/hoja`; letra 15/17/22/34.
 - Bloque `v0.4.0` al final de `main.ts`: reflejo del vidrio (`--lx`/`--ly`), pestañas con gota y seguimiento del scroll, botón redondo `#prepareRound` que pulsa `#prepare` y sigue `progress.value` con un anillo, brillo sobre la foto cuando `#results` se muestra, hoja de contactos con View Transitions (`view-transition-name: foto` solo durante la transición). En `render()` se añadió `fitTools.hidden`.
 - Probado en el navegador del Mac a 375 × 812 y 1280 × 800, claro y oscuro: pestañas, contactos, preparar, hoja de cámaras. `npm test`, `typecheck` y `build` en verde. Sin probar en iPhone real ni con lector de pantalla.
-- No desplegada.
+- Desplegada el 2026-12-03 (commit 3edc1dc), con el visto bueno del usuario. Falta que la pruebe en iPhone, iPad y Mac.
