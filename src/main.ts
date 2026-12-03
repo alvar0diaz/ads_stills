@@ -1,7 +1,3 @@
-import '@fontsource/jost/latin-400.css';
-import '@fontsource/jost/latin-500.css';
-import '@fontsource/jost/latin-600.css';
-import '@fontsource/michroma/latin-400.css';
 import './style.css';
 import { Autosave } from './autosave';
 import { createCameraPanel } from './camera-panel';
@@ -10,7 +6,7 @@ import { CaptionEditor, MONTHS, buildCaption, type CaptionData } from './caption
 import { compararLineas, lineasNuevas } from './compare';
 import { MAX_PHOTOS, admit, moveSelected, removeSelected, type Carousel } from './carousel';
 import { develop, elapsed, markFresh } from './develop';
-import { advanceFilm, calm, measure, pilotLamp, setCounter, sheen, shutter, slideFrom } from './motion';
+import { advanceFilm, calm, measure, pilotLamp, setCounter, slideFrom } from './motion';
 import { DraftStore, type DraftState } from './draft';
 import { createDropZone } from './dropzone';
 import {
@@ -62,8 +58,8 @@ function photosChanged(): void {
 function drawPlaceholder(text: string): void {
   drawFrame(view, null, { margin: margin(), original: false, position: 0.5 });
   const context = view.getContext('2d')!;
-  context.fillStyle = '#777';
-  context.font = '44px Jost, -apple-system, sans-serif';
+  context.fillStyle = '#8e8e93';
+  context.font = '500 44px -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
   context.textAlign = 'center';
   context.fillText(text, view.width / 2, view.height / 2);
 }
@@ -160,6 +156,7 @@ function render(): void {
   const photo = current();
   byId('marginOut').textContent = `${String(margin()).replace('.', ',')} % del ancho`;
   byId('tools').hidden = !photo;
+  byId('fitTools').hidden = !photo; // v0.4.0: Recortar / Foto entera va en el grupo Marco
   byId('counter').hidden = !photo;
   const two = (n: number) => String(n).padStart(2, '0');
   setCounter(
@@ -533,12 +530,7 @@ async function start(): Promise<void> {
   navigator.storage?.persist?.().catch(() => {});
 }
 
-// El texto del lienzo vacío se repinta cuando llega la letra.
-document.fonts.load('44px Jost').then(() => current() || drawView(), () => {});
-
 startTheme(byId<HTMLButtonElement>('themeSwitch'));
-byId('themeSwitch').addEventListener('click', () => sheen(document.querySelector('header')!));
-byId('prepare').addEventListener('click', () => shutter(view));
 
 // La vista previa se queda fija justo debajo de la cabecera, mida lo que mida.
 const cap = document.querySelector<HTMLElement>('.cap')!;
@@ -849,5 +841,208 @@ new MutationObserver(() => {
   }
 }).observe(byId('cameraList'), { childList: true });
 /* ===== fin v0.3.0 ===== */
+
+/* ===== v0.4.0: «Estudio» (propuestas/fase6-liquid-glass.html, alternativa B) =====
+   Barra de pestañas de vidrio, botón redondo de preparar, hoja de contactos y
+   reflejo del vidrio. Solo lee y pulsa lo que ya existe; no toca ningún cálculo. */
+
+/* --- El reflejo del vidrio sigue al dedo o al ratón --- */
+document.addEventListener(
+  'pointermove',
+  (event) => {
+    const vidrio = (event.target as Element | null)?.closest?.<HTMLElement>('.vidrio');
+    if (!vidrio) return;
+    const caja = vidrio.getBoundingClientRect();
+    vidrio.style.setProperty('--lx', `${((event.clientX - caja.left) / caja.width) * 100}%`);
+    vidrio.style.setProperty('--ly', `${((event.clientY - caja.top) / caja.height) * 100}%`);
+  },
+  { passive: true },
+);
+
+/* --- Pestañas: llevan a su grupo y la gota de vidrio se estira de una a otra --- */
+const pestanas = [...document.querySelectorAll<HTMLAnchorElement>('.pestanas a')];
+const gota = document.querySelector<HTMLElement>('.gota')!;
+let pestanaActual: HTMLAnchorElement | null = null;
+/** Mientras dura el desplazamiento suave, la pestaña pulsada manda sobre el scroll. */
+let pestanaFijaHasta = 0;
+
+function colocarGota(): void {
+  if (!pestanaActual) return;
+  gota.style.left = `${pestanaActual.offsetLeft}px`;
+  gota.style.width = `${pestanaActual.offsetWidth}px`;
+}
+
+function marcarPestana(pestana: HTMLAnchorElement): void {
+  if (pestana === pestanaActual) return;
+  const antes = pestanaActual ? { izquierda: gota.offsetLeft, ancho: gota.offsetWidth } : null;
+  pestanaActual = pestana;
+  for (const p of pestanas) {
+    if (p === pestana) p.setAttribute('aria-current', 'true');
+    else p.removeAttribute('aria-current');
+  }
+  colocarGota();
+  if (!antes || calm()) return;
+  // La gota se alarga hasta cubrir las dos pestañas y luego se recoge en la nueva.
+  const despues = { izquierda: pestana.offsetLeft, ancho: pestana.offsetWidth };
+  const desde = Math.min(antes.izquierda, despues.izquierda);
+  const hasta = Math.max(antes.izquierda + antes.ancho, despues.izquierda + despues.ancho);
+  gota.animate(
+    [
+      { left: `${antes.izquierda}px`, width: `${antes.ancho}px`, transform: 'scaleY(1)' },
+      { left: `${desde}px`, width: `${hasta - desde}px`, transform: 'scaleY(.86)', offset: 0.45 },
+      { left: `${despues.izquierda}px`, width: `${despues.ancho}px`, transform: 'scaleY(1)' },
+    ],
+    { duration: 480, easing: 'cubic-bezier(.32, .72, 0, 1)' },
+  );
+}
+
+for (const pestana of pestanas) {
+  pestana.onclick = (event) => {
+    event.preventDefault();
+    marcarPestana(pestana);
+    pestanaFijaHasta = performance.now() + 900;
+    const comportamiento: ScrollBehavior = calm() ? 'auto' : 'smooth';
+    const grupo = byId(pestana.dataset.grupo!);
+    if (grupo.classList.contains('stage')) window.scrollTo({ top: 0, behavior: comportamiento });
+    else grupo.scrollIntoView({ block: 'start', behavior: comportamiento });
+  };
+}
+
+const anchoGrande = window.matchMedia('(min-width: 700px) and (min-height: 500px)');
+/** La pestaña sigue a lo que se está viendo al desplazarse. */
+function pestanaPorScroll(): void {
+  if (performance.now() < pestanaFijaHasta) return;
+  const umbral = (anchoGrande.matches ? cap.offsetHeight : 0) + 140;
+  const llegado = (id: string) => byId(id).getBoundingClientRect().top <= umbral;
+  const id = llegado('gTexto') ? 'gTexto' : llegado('gMarco') ? 'gMarco' : 'gVista';
+  marcarPestana(pestanas.find((p) => p.dataset.grupo === id)!);
+}
+let scrollPendiente = false;
+window.addEventListener(
+  'scroll',
+  () => {
+    if (scrollPendiente) return;
+    scrollPendiente = true;
+    requestAnimationFrame(() => {
+      scrollPendiente = false;
+      pestanaPorScroll();
+    });
+  },
+  { passive: true },
+);
+new ResizeObserver(colocarGota).observe(document.querySelector('.pestanas')!);
+pestanaPorScroll();
+
+/* --- Botón redondo: prepara las fotos y su anillo se llena con el progreso --- */
+const redondo = byId<HTMLButtonElement>('prepareRound');
+const progreso = byId<HTMLProgressElement>('progress');
+const resultados = byId('results');
+
+function copiarEstado(): void {
+  const n = carousel.items.length;
+  const listas = !resultados.hidden;
+  redondo.disabled = prepareButton.disabled && !listas;
+  redondo.classList.toggle('listo', listas);
+  const texto = listas ? 'Fotos listas: ir a Guardar' : n === 0 ? 'Preparar fotos' : n === 1 ? 'Preparar 1 foto' : `Preparar ${n} fotos`;
+  redondo.setAttribute('aria-label', texto);
+  redondo.title = texto;
+}
+
+function seguirProgreso(): void {
+  redondo.classList.add('cargando');
+  const paso = () => {
+    redondo.style.setProperty('--falta', String(100 - progreso.value * 100));
+    if (!progreso.hidden) {
+      requestAnimationFrame(paso);
+      return;
+    }
+    // Se queda lleno un instante y se apaga.
+    setTimeout(() => {
+      redondo.classList.remove('cargando');
+      redondo.style.removeProperty('--falta');
+    }, 500);
+  };
+  requestAnimationFrame(paso);
+}
+
+redondo.onclick = () => {
+  if (resultados.hidden) prepareButton.click();
+  byId('gGuardar').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+};
+// Vale para los dos botones: el anillo sigue al progreso se pulse el que se pulse.
+prepareButton.addEventListener('click', () => {
+  if (!progreso.hidden && !redondo.classList.contains('cargando')) seguirProgreso();
+});
+
+new MutationObserver(() => {
+  copiarEstado();
+  // Si «Preparar» late, el botón redondo late con él.
+  if (prepareButton.classList.contains('pulso') && !redondo.classList.contains('pulso')) {
+    redondo.classList.add('pulso');
+  }
+}).observe(prepareButton, { attributes: true, attributeFilter: ['disabled', 'class'] });
+redondo.addEventListener('animationend', () => redondo.classList.remove('pulso'));
+
+/* --- Brillo de papel fotográfico sobre la foto cuando quedan listas --- */
+const visor = document.querySelector<HTMLElement>('.visor')!;
+visor.addEventListener('animationend', () => visor.classList.remove('brillo'));
+new MutationObserver(() => {
+  copiarEstado();
+  if (resultados.hidden || calm()) return;
+  visor.classList.remove('brillo');
+  void visor.offsetWidth; // reinicia la animación
+  visor.classList.add('brillo');
+}).observe(resultados, { attributes: true, attributeFilter: ['hidden'] });
+copiarEstado();
+
+/* --- Hoja de contactos: la foto grande viaja a su miniatura y vuelve --- */
+const escenario = document.querySelector<HTMLElement>('.stage')!;
+const verTodas = byId<HTMLButtonElement>('contactSheet');
+
+/** Solo un elemento puede llamarse «foto» a la vez: la foto grande o su miniatura. */
+function nombrarFoto(enContactos: boolean): void {
+  view.style.viewTransitionName = enContactos ? '' : 'foto';
+  for (const boton of strip.querySelectorAll<HTMLElement>('button')) boton.style.viewTransitionName = '';
+  const elegida = strip.querySelector<HTMLElement>('[aria-pressed="true"]');
+  if (enContactos && elegida) elegida.style.viewTransitionName = 'foto';
+}
+function olvidarNombres(): void {
+  view.style.viewTransitionName = '';
+  for (const boton of strip.querySelectorAll<HTMLElement>('button')) boton.style.viewTransitionName = '';
+}
+
+function ponerContactos(activar: boolean): void {
+  if (escenario.classList.contains('contactos') === activar) return;
+  const cambiar = () => {
+    escenario.classList.toggle('contactos', activar);
+    verTodas.setAttribute('aria-pressed', String(activar));
+    const texto = activar ? 'Ver de una en una' : 'Ver todas juntas';
+    verTodas.setAttribute('aria-label', texto);
+    verTodas.title = texto;
+    nombrarFoto(activar);
+  };
+  if (calm() || !document.startViewTransition) {
+    cambiar();
+    olvidarNombres();
+    return;
+  }
+  nombrarFoto(!activar);
+  document.startViewTransition(cambiar).finished.finally(olvidarNombres);
+}
+
+verTodas.onclick = () => ponerContactos(!escenario.classList.contains('contactos'));
+// En la hoja de contactos, tocar una foto la abre en grande.
+strip.addEventListener('click', (event) => {
+  if (escenario.classList.contains('contactos') && (event.target as Element).closest('button')) ponerContactos(false);
+});
+escenario.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && escenario.classList.contains('contactos')) ponerContactos(false);
+});
+new MutationObserver(() => {
+  verTodas.hidden = strip.children.length < 2 || strip.hidden;
+  if (verTodas.hidden && escenario.classList.contains('contactos')) ponerContactos(false);
+  copiarEstado();
+}).observe(strip, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+/* ===== fin v0.4.0 ===== */
 
 void start();

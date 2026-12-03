@@ -3,29 +3,6 @@
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 export const calm = (): boolean => reduce.matches;
 
-/** Obturador: el diafragma se cierra y se abre sobre la foto y salta el flash. */
-export function shutter(view: HTMLElement): void {
-  if (calm()) return;
-  const host = view.offsetParent as HTMLElement | null;
-  if (!host) return;
-  const box = document.createElement('div');
-  box.className = 'shutter';
-  box.setAttribute('aria-hidden', 'true');
-  Object.assign(box.style, {
-    left: `${view.offsetLeft}px`,
-    top: `${view.offsetTop}px`,
-    width: `${view.offsetWidth}px`,
-    height: `${view.offsetHeight}px`,
-  });
-  box.append(document.createElement('span'));
-  host.append(box);
-  box.addEventListener('animationend', (event) => {
-    if (event.pseudoElement === '::after') box.remove();
-  });
-  // Por si la ventana está oculta y la animación no llega a terminar.
-  setTimeout(() => box.remove(), 1500);
-}
-
 /** Contador mecánico: cada cifra que cambia rueda hacia arriba. */
 export function setCounter(element: HTMLElement, text: string, label: string): void {
   const previous = element.dataset.value ?? '';
@@ -61,18 +38,11 @@ export function setCounter(element: HTMLElement, text: string, label: string): v
   );
 }
 
-/** Avance de película: la tira se arrastra hacia el lado de la foto nueva. */
+/** Avance: las miniaturas se deslizan hacia el lado de la foto nueva. */
 export function advanceFilm(strip: HTMLElement, step: number): void {
   if (calm() || !step) return;
   const shift = Math.sign(step) * 26;
   const timing = { duration: 380, easing: 'cubic-bezier(.2, .7, .25, 1)' };
-  strip.animate(
-    [
-      { backgroundPosition: `${5 + shift}px 5px, ${5 + shift}px calc(100% - 5px)` },
-      { backgroundPosition: '5px 5px, 5px calc(100% - 5px)' },
-    ],
-    timing,
-  );
   for (const frame of strip.children) {
     (frame as HTMLElement).animate(
       [{ transform: `translateX(${shift}px)` }, { transform: 'none' }],
@@ -132,12 +102,4 @@ export function pilotLamp(lamp: HTMLElement | null): { busy(): void; done(ok: bo
       }, ok ? wait : 0);
     },
   };
-}
-
-/** Brillo que recorre la placa metálica al girar el dial. */
-export function sheen(plate: HTMLElement): void {
-  if (calm()) return;
-  plate.classList.remove('sheen');
-  void plate.offsetWidth; // reinicia la animación
-  plate.classList.add('sheen');
 }

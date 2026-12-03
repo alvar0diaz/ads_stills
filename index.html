@@ -13,7 +13,8 @@
       document.documentElement.dataset.theme = t;
     })();
   </script>
-  <meta name="theme-color" content="#161616">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="ads_stills">
   <link rel="icon" type="image/png" href="/icon-192.png">
@@ -21,134 +22,181 @@
 </head>
 <body>
 <main inert>
-  <div id="updateBox" class="update" role="status" hidden>
+  <div id="updateBox" class="update vidrio" role="status" hidden>
     <p id="updateText">Hay una versión nueva. Tu borrador se conserva.</p>
     <button type="button" id="update" class="primary">Actualizar</button>
   </div>
   <div class="cap">
   <header>
     <div class="brand">
-      <h1>@ads_stills</h1>
+      <h1>Publicación</h1>
+      <p class="sub"><span class="lamp" aria-hidden="true"></span>@ads_stills</p>
     </div>
-    <div class="ornaments">
-      <button type="button" id="themeSwitch" class="dial" role="switch" aria-checked="true" aria-label="Modo oscuro">
-        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.100 2.100M4.9 19.100L7 17M17 7l2.100-2.100"/></svg>
-        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>
+    <div class="acciones">
+      <button type="button" id="themeSwitch" class="redondo vidrio" role="switch" aria-checked="true" aria-label="Modo oscuro">
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg>
       </button>
-      <span class="lamp" aria-hidden="true"></span><span class="flash" aria-hidden="true"></span><span class="finder" aria-hidden="true"></span>
+      <button type="button" id="newPost" class="redondo vidrio" aria-label="Empezar otra publicación" title="Empezar otra publicación">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V13"/><path d="M17.6 3.6a1.9 1.9 0 0 1 2.8 2.8L12 14.8l-3.6.8.8-3.6z"/></svg>
+      </button>
     </div>
-    <button type="button" id="newPost">Empezar otra publicación</button>
     <p id="draftStatus" role="status"></p>
   </header>
   </div>
 
   <div class="columns">
-  <section aria-labelledby="hPhotos">
+  <section class="stage" id="gVista" aria-label="Vista previa y orden">
+    <div class="visor">
+      <canvas id="view" width="1080" height="1350" tabindex="0" role="img" aria-label="Vista previa de la foto con marco. Las flechas cambian el encuadre."></canvas>
+      <p id="counter" class="counter vidrio" hidden></p>
+    </div>
+    <div class="tira-fila">
+      <div id="strip" class="strip" role="group" aria-label="Orden del carrusel" hidden></div>
+      <button type="button" id="contactSheet" class="redondo vidrio" aria-pressed="false" aria-label="Ver todas juntas" title="Ver todas juntas" hidden>
+        <svg class="rejilla" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>
+        <svg class="una" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3.5" width="13" height="17" rx="2"/></svg>
+      </button>
+    </div>
+    <!-- La descripción tal como saldrá, bajo la foto -->
+    <div id="captionPreview" class="post-text" role="group" aria-label="Así quedará la descripción">
+      <p id="captionPreviewText"></p>
+      <button type="button" id="editCaption" class="enlace">Editar texto</button>
+    </div>
+  </section>
+
+  <section class="grupo" id="gFotos" aria-labelledby="hPhotos">
     <h2 id="hPhotos">Fotos</h2>
-    <label class="pick primary">Elegir fotos<input id="files" type="file" accept="image/*,.heic,.heif" multiple></label>
-    <p id="loadStatus" class="soft" role="status">Puedes elegir hasta 20. Se ordenan como irán en el carrusel.</p>
-    <p class="soft drop-hint">También puedes arrastrarlas a esta ventana.</p>
+    <div class="lista">
+      <label class="pick fila accion">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Elegir fotos</span>
+        <input id="files" type="file" accept="image/*,.heic,.heif" multiple>
+      </label>
+      <div id="tools" class="fila herramientas" hidden>
+        <button type="button" id="moveBefore">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg>Mover antes</button>
+        <button type="button" id="moveAfter">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>Mover después</button>
+        <button type="button" id="remove" class="destructivo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 4h4M7 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4L17 7"/></svg>Quitar foto</button>
+      </div>
+    </div>
+    <p id="loadStatus" class="nota" role="status">Puedes elegir hasta 20. Se ordenan como irán en el carrusel.</p>
+    <p class="nota drop-hint">También puedes arrastrarlas a esta ventana.</p>
     <ul id="loadErrors" class="errors" role="alert"></ul>
   </section>
 
-  <section class="stage" aria-label="Vista previa y orden">
-    <canvas id="view" width="1080" height="1350" tabindex="0" role="img" aria-label="Vista previa de la foto con marco. Las flechas cambian el encuadre."></canvas>
-    <p id="counter" class="counter" hidden></p>
-    <div id="strip" class="strip" role="group" aria-label="Orden del carrusel" hidden></div>
-    <!-- v0.2.0: la descripción tal como saldrá, bajo la foto -->
-    <div id="captionPreview" class="post-text" role="group" aria-label="Así quedará la descripción">
-      <p id="captionPreviewText"></p>
-      <button type="button" id="editCaption">Editar texto</button>
-    </div>
-  </section>
-
-  <section aria-labelledby="hFrame">
-    <h2 id="hFrame">Marco y orden</h2>
-    <div id="tools" class="stack" hidden>
-      <div class="row">
-        <button type="button" id="moveBefore">Mover antes</button>
-        <button type="button" id="moveAfter">Mover después</button>
-        <button type="button" id="remove">Quitar foto</button>
+  <section class="grupo" id="gMarco" aria-labelledby="hFrame">
+    <h2 id="hFrame">Marco</h2>
+    <div class="lista">
+      <div id="fitTools" class="fila" hidden>
+        <div class="segmento" role="group" aria-label="Ajuste de la foto">
+          <button type="button" id="fitCrop" class="toggle">Recortar</button>
+          <button type="button" id="fitOriginal" class="toggle">Foto entera</button>
+        </div>
       </div>
-      <div class="row segmento" role="group" aria-label="Ajuste de la foto">
-        <button type="button" id="fitCrop" class="toggle">Recortar</button>
-        <button type="button" id="fitOriginal" class="toggle">Foto entera</button>
-      </div>
-      <label id="positionField">Encuadre (también puedes arrastrar la foto)<input id="position" type="range" min="0" max="100" value="50"></label>
-      <p class="soft keys-hint">Teclado: en las miniaturas, ← → cambian de foto, ⌥ ← → la mueven y Suprimir la quita. En la foto grande, las flechas ajustan el encuadre (con ⇧, más rápido). Con ⌥ y el ratón sobre la foto, lupa.</p>
-      <p class="soft lupa-hint">Mantén pulsada la foto para verla ampliada.</p>
+      <label class="fila columna" id="positionField" hidden><span>Encuadre <small>también puedes arrastrar la foto</small></span><input id="position" type="range" min="0" max="100" value="50"></label>
+      <label class="fila columna"><span>Grosor <output id="marginOut"></output></span><input id="margin" type="range"></label>
     </div>
-    <label><span>Grosor del marco: <output id="marginOut"></output></span><input id="margin" type="range"></label>
+    <p class="nota keys-hint">Teclado: en las miniaturas, ← → cambian de foto, ⌥ ← → la mueven y Suprimir la quita. En la foto grande, las flechas ajustan el encuadre (con ⇧, más rápido). Con ⌥ y el ratón sobre la foto, lupa.</p>
+    <p class="nota lupa-hint">Mantén pulsada la foto para verla ampliada.</p>
   </section>
 
-  <section aria-labelledby="hPhrase">
-    <h2 id="hPhrase">Frase</h2>
-    <label>Tu frase<input id="phrase" type="text" placeholder="Si miras hacia arriba…"></label>
-  </section>
-
-  <section aria-labelledby="hData">
-    <h2 id="hData">Datos de la publicación</h2>
-    <div class="grid">
-      <label>Ciudad<input id="city" type="text" placeholder="Salamanca"></label>
-      <label>País<input id="country" type="text" value="España"></label>
-      <label>Mes de la foto<select id="month"></select></label>
-      <label>Año<input id="year" type="text" inputmode="numeric" maxlength="4"></label>
+  <section class="grupo" id="gTexto" aria-labelledby="hPhrase">
+    <h2 id="hPhrase">Texto</h2>
+    <div class="lista">
+      <label class="fila"><span>Frase</span><input id="phrase" type="text" placeholder="Si miras hacia arriba…"></label>
     </div>
-    <label>Cámara<select id="cameraSelect"></select></label>
-    <label id="otherCamera" hidden>Nombre de la cámara<input id="camera" type="text"></label>
-    <button type="button" id="manageCameras">Mis cámaras</button>
-    <label>Etiqueta del lugar<input id="placeTag" type="text" autocapitalize="none" placeholder="Se genera con la ciudad"></label>
-    <label>Otras etiquetas<input id="extraTags" type="text" autocapitalize="none" placeholder="summer"></label>
+    <h3 id="hData" class="subgrupo">Datos de la publicación</h3>
+    <div class="lista">
+      <label class="fila"><span>Ciudad</span><input id="city" type="text" placeholder="Salamanca"></label>
+      <label class="fila"><span>País</span><input id="country" type="text" value="España"></label>
+      <label class="fila"><span>Mes de la foto</span><select id="month"></select></label>
+      <label class="fila"><span>Año</span><input id="year" type="text" inputmode="numeric" maxlength="4"></label>
+      <label class="fila"><span>Cámara</span><select id="cameraSelect"></select></label>
+      <label class="fila" id="otherCamera" hidden><span>Nombre de la cámara</span><input id="camera" type="text"></label>
+      <button type="button" id="manageCameras" class="fila accion">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/></svg>
+        <span>Mis cámaras</span></button>
+      <label class="fila"><span>Etiqueta del lugar</span><input id="placeTag" type="text" autocapitalize="none" placeholder="Se genera con la ciudad"></label>
+      <label class="fila"><span>Otras etiquetas</span><input id="extraTags" type="text" autocapitalize="none" placeholder="summer"></label>
+    </div>
   </section>
 
-  <section aria-labelledby="hCaption">
+  <section class="grupo" id="gDescripcion" aria-labelledby="hCaption">
     <h2 id="hCaption">Descripción</h2>
-    <label>Texto final (puedes retocarlo)<textarea id="caption" rows="13"></textarea></label>
+    <div class="lista">
+      <label class="fila columna"><span>Texto final <small>puedes retocarlo</small></span><textarea id="caption" rows="11"></textarea></label>
+    </div>
     <div id="staleBox" class="notice" role="status" hidden>
       <p>Has cambiado datos después de retocar el texto. Se mantiene el tuyo; «Rehacer descripción» te enseña qué cambiaría antes de sustituirlo.</p>
     </div>
-    <button type="button" id="regenerate" hidden>Rehacer descripción</button>
-    <!-- v0.3.0: qué se pierde y qué entra antes de rehacer -->
+    <button type="button" id="regenerate" class="secundario" hidden>Rehacer descripción</button>
+    <!-- Qué se pierde y qué entra antes de rehacer -->
     <div id="compareBox" class="stack" hidden>
       <div id="compareLines" class="compara" role="group" aria-label="Cambios que haría «Rehacer descripción»"></div>
       <div class="row">
         <button type="button" id="compareYes" class="primary">Sustituir mi texto</button>
-        <button type="button" id="compareNo">Mantener mi texto</button>
+        <button type="button" id="compareNo" class="secundario">Mantener mi texto</button>
       </div>
     </div>
-    <button type="button" id="copy" class="primary copiar"><span class="normal">Copiar descripción</span><span class="hecho" aria-hidden="true">Copiada ✓</span></button>
-    <p id="copyStatus" class="soft" role="status"></p>
+    <button type="button" id="copy" class="primary copiar"><span class="normal">Copiar descripción</span><span class="hecho" aria-hidden="true">Copiada</span></button>
+    <p id="copyStatus" class="nota" role="status"></p>
   </section>
 
-  <section aria-labelledby="hSave">
+  <section class="grupo" id="gGuardar" aria-labelledby="hSave">
     <h2 id="hSave">Guardar</h2>
     <button type="button" id="prepare" class="primary" disabled>Preparar fotos</button>
     <progress id="progress" max="1" value="0" aria-label="Preparando las fotos" hidden></progress>
-    <p id="saveStatus" class="soft" role="status"></p>
+    <p id="saveStatus" class="nota" role="status"></p>
     <div id="results" class="stack" hidden>
-      <button type="button" id="shareAll"></button>
-      <button type="button" id="downloadAll"></button>
+      <div class="row">
+        <button type="button" id="shareAll" class="secundario"></button>
+        <button type="button" id="downloadAll" class="secundario"></button>
+      </div>
       <ol id="outputs"></ol>
     </div>
   </section>
 
-  <footer class="soft"><span id="version"></span> <span id="offline"></span></footer>
+  <nav class="barra" id="tabBar" aria-label="Ir a">
+    <div class="pestanas vidrio">
+      <span class="gota" aria-hidden="true"></span>
+      <a href="#gVista" data-grupo="gVista">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>Fotos</a>
+      <a href="#gMarco" data-grupo="gMarco">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3" width="15" height="18" rx="1.5"/><rect x="8" y="6.5" width="8" height="11"/></svg>Marco</a>
+      <a href="#gTexto" data-grupo="gTexto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/></svg>Texto</a>
+    </div>
+    <button type="button" id="prepareRound" class="preparar vidrio" aria-label="Preparar fotos" disabled>
+      <svg class="anillo" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="29" pathLength="100"/></svg>
+      <svg class="icono flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19.5h14"/></svg>
+      <svg class="icono hecho" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </button>
+  </nav>
+
+  <footer class="nota"><span id="version"></span> <span id="offline"></span></footer>
   </div>
 </main>
 <dialog id="cameraDialog" aria-labelledby="hCameras">
-  <h2 id="hCameras">Mis cámaras</h2>
-  <p class="soft">Marca la predeterminada: saldrá elegida en cada publicación nueva.</p>
+  <div class="hoja-cabecera">
+    <h2 id="hCameras">Mis cámaras</h2>
+    <button type="button" id="cameraClose" class="enlace fuerte">Cerrar</button>
+  </div>
+  <p class="nota">Marca la predeterminada: saldrá elegida en cada publicación nueva.</p>
   <ul id="cameraList"></ul>
   <form id="cameraForm" class="stack">
-    <label>Nombre de la cámara<input id="cameraName" type="text" autocomplete="off"></label>
-    <label>Etiquetas de esta cámara (opcional)<input id="cameraTags" type="text" autocapitalize="none" autocomplete="off"></label>
+    <div class="lista">
+      <label class="fila"><span>Nombre</span><input id="cameraName" type="text" autocomplete="off" placeholder="Nombre de la cámara"></label>
+      <label class="fila"><span>Etiquetas</span><input id="cameraTags" type="text" autocapitalize="none" autocomplete="off" placeholder="opcional"></label>
+    </div>
     <div class="row">
       <button type="submit" id="cameraSubmit" class="primary">Añadir cámara</button>
-      <button type="button" id="cameraCancel" hidden>Cancelar edición</button>
+      <button type="button" id="cameraCancel" class="secundario" hidden>Cancelar edición</button>
     </div>
   </form>
-  <p id="cameraMessage" class="soft" role="status"></p>
-  <button type="button" id="cameraClose">Cerrar</button>
+  <p id="cameraMessage" class="nota" role="status"></p>
 </dialog>
 <div id="dropOverlay" class="drop-overlay" aria-hidden="true" hidden><p>Suelta las fotos</p></div>
 <script type="module" src="/src/main.ts"></script>

@@ -1,418 +1,380 @@
 /*
-  Aspecto: una cámara compacta. De noche, color carbón; de día, plateada con el
-  mismo cuero negro. El naranja del fechador es el único color vivo.
-  Letras: Michroma, de aire grabado años 60, para rótulos; Jost, geométrica, para
-  lo demás. Van incluidas en la app.
+  v0.4.0 · «Estudio» (propuestas/fase6-liquid-glass.html, alternativa B).
+  Una pantalla de iOS 26: título grande, la foto como protagonista, ajustes en
+  listas agrupadas y una barra de pestañas de vidrio flotante con el botón de
+  guardar aparte. Letra del sistema (SF Pro en iPhone, iPad y Mac).
+  El vidrio solo va donde flota sobre contenido: la barra, los botones de la
+  cabecera, el contador sobre la foto, el aviso de versión y la lupa.
 */
 :root {
-  color-scheme: dark;
-  --leather: #161616;
-  --metal-hi: #4e4944; --metal: #443f3b; --metal-lo: #36322f; --edge: #171514;
-  --brush: rgb(255 255 255 / .015);
-  --field: #211f1d; --ink: #efebe3; --soft: #c9c3b9; --placeholder: #a39c92;
-  --key-hi: #575149; --key-lo: #36322e; --key-ink: #efebe3; --key-shadow: #100f0e;
-  --primary-hi: #ebe7df; --primary-lo: #b7b1a7; --primary-ink: #1b1917; --primary-shine: #fff;
-  --pressed: #25221f; --shine: rgb(255 255 255 / .17); --engrave: 0 -1px 0 rgb(0 0 0 / .7);
-  --knurl-hi: #ebe7df; --knurl-lo: #827c73;
-  --stamp: #ff9a3c; --mark: #ff9a3c; --alert: #ffbcae;
-  --engraved: "Michroma", "Avenir Next", sans-serif;
-  --text: "Jost", -apple-system, BlinkMacSystemFont, sans-serif;
-}
-:root[data-theme="light"] {
   color-scheme: light;
-  --metal-hi: #e9e7e2; --metal: #d3d0ca; --metal-lo: #bbb7b0; --edge: #69645c;
-  --brush: rgb(255 255 255 / .22);
-  --field: #f6f4f0; --ink: #1b1916; --soft: #3b3731; --placeholder: #6a645b;
-  --key-hi: #f6f4f0; --key-lo: #c9c5bd; --key-ink: #1b1916; --key-shadow: #6f6a62;
-  --primary-hi: #46413c; --primary-lo: #1d1b19; --primary-ink: #f4f1ea; --primary-shine: rgb(255 255 255 / .2);
-  --pressed: #aaa59c; --shine: rgb(255 255 255 / .75); --engrave: 0 1px 0 rgb(255 255 255 / .7);
-  --knurl-hi: #f2f0ec; --knurl-lo: #55504a;
-  --mark: #a64700; --alert: #861f12;
+  --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+
+  /* Colores del sistema; los secundarios, ajustados para pasar 4,5:1. */
+  --fondo: #f2f2f7; --tarjeta: #fff; --tinta: #000; --tinta-2: #6c6c70;
+  --separador: rgb(60 60 67 / .29); --relleno: rgb(118 118 128 / .12); --relleno-fuerte: rgb(118 118 128 / .2);
+  --acento: #0071e3; --acento-texto: #0066cc; --rojo: #d70015; --sobre-acento: #fff;
+  --segmento: #fff;
+
+  /* Vidrio */
+  --g-fondo: rgb(255 255 255 / .55); --g-tinta: #000; --g-alto: rgb(255 255 255 / .95);
+  --g-bajo: rgb(255 255 255 / .35); --g-filo: rgb(0 0 0 / .07); --g-sombra: rgb(0 0 0 / .18);
+
+  /* Radios por jerarquía y escala de letra */
+  --r-papel: 3px; --r-mini: 6px; --r-campo: 10px; --r-lista: 16px; --r-hoja: 26px;
+  --t-nota: 15px; --t-texto: 17px; --t-grupo: 22px; --t-titulo: 34px;
+
+  /* Movimiento: curva de las hojas de iOS, sin rebotes */
+  --apple: cubic-bezier(.32, .72, 0, 1); --llegar: cubic-bezier(.16, 1, .3, 1);
+  --rapido: 180ms; --medio: 240ms; --salida: cubic-bezier(.2, .7, .25, 1);
+  --cambio: color-mix(in srgb, var(--acento) 16%, transparent);
 }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fondo: #000; --tarjeta: #1c1c1e; --tinta: #fff; --tinta-2: #98989f;
+  --separador: rgb(84 84 88 / .65); --relleno: rgb(118 118 128 / .24); --relleno-fuerte: rgb(118 118 128 / .36);
+  --acento-texto: #4da3ff; --rojo: #ff6961; --segmento: #636366;
+  --g-fondo: rgb(44 44 48 / .5); --g-tinta: #fff; --g-alto: rgb(255 255 255 / .4);
+  --g-bajo: rgb(255 255 255 / .08); --g-filo: rgb(255 255 255 / .12); --g-sombra: rgb(0 0 0 / .5);
+  --cambio: color-mix(in srgb, var(--acento) 34%, transparent);
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { background: var(--leather) url("./assets/leather.png") repeat; background-size: 128px; }
-body { margin: 0; color: var(--ink); font: 17px/1.45 var(--text); }
-main {
-  max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px;
-  padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
-    calc(56px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+html { background: var(--fondo); -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body {
+  margin: 0; color: var(--tinta); background: var(--fondo);
+  font: var(--t-texto)/1.35 var(--sf); -webkit-font-smoothing: antialiased;
+  caret-color: var(--acento);
 }
-h1, h2 { font-family: var(--engraved); font-weight: 400; margin: 0; text-shadow: var(--engrave); }
-h1 { font-size: 1.1rem; line-height: 1.3; }
-h2 { font-size: .85rem; line-height: 1.4; letter-spacing: .02em; }
+::selection { background: color-mix(in srgb, var(--acento) 30%, transparent); }
 p { margin: 0; }
 p:empty { display: none; }
-.soft { color: var(--soft); font-size: .9rem; }
+small { color: var(--tinta-2); font-size: var(--t-nota); }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Placas de metal ---------- */
-section, header, dialog {
-  /* Grano, cepillado horizontal y la caída de luz de la placa. */
-  background: url("./assets/grain.png"),
-    repeating-linear-gradient(180deg, var(--brush) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, var(--metal-hi), var(--metal) 35%, var(--metal-lo));
-  background-size: 64px, auto, 100% 100%;
-  background-blend-mode: soft-light, normal, normal;
-  color: var(--ink);
-  border: 1px solid var(--edge); border-radius: 12px;
-  box-shadow: inset 0 1px 0 var(--shine), inset 0 -1px 0 rgb(0 0 0 / .35), 0 5px 14px rgb(0 0 0 / .55);
+main {
+  max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    calc(18px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
-section { padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 
-/* Tapa superior: lo que hace que esto parezca una cámara. */
-header {
-  display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center;
-  padding: 16px 14px; border-radius: 22px 22px 12px 12px; position: relative; overflow: hidden;
+/* ---------- Vidrio líquido ---------- */
+.vidrio {
+  position: relative; color: var(--g-tinta); background: var(--g-fondo);
+  -webkit-backdrop-filter: blur(16px) saturate(185%); backdrop-filter: blur(16px) saturate(185%);
+  box-shadow: inset 0 .75px 0 var(--g-alto), inset 0 -.75px 0 var(--g-bajo), inset 0 0 0 .5px var(--g-filo),
+    0 10px 28px -10px var(--g-sombra);
 }
-/* Reflejo que recorre la tapa al girar el dial. */
-header.sheen::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .28) 50%, transparent 65%);
-  animation: sheen .8s ease-out both;
+/* Reflejo que sigue al dedo (main.ts pone --lx y --ly). */
+.vidrio::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(90% 70% at var(--lx, 28%) var(--ly, 0%), rgb(255 255 255 / .4), transparent 55%);
+  mix-blend-mode: soft-light;
 }
-@keyframes sheen { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-.brand { min-width: 0; }
-.ornaments { display: flex; align-items: center; gap: 10px; }
-.lamp, .flash, .finder { display: block; border: 1px solid var(--edge); }
-/* El dial cambia de tema: gira media vuelta y enseña sol o luna. */
-.ornaments .dial {
-  position: relative; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0;
-  border: 1px solid var(--edge); border-radius: 50%; background: none; box-shadow: 0 2px 4px rgb(0 0 0 / .6);
-}
-.dial::before {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; transition: transform .35s ease;
-  background: radial-gradient(circle, #35312d 0 60%, transparent 61%),
-    repeating-conic-gradient(#a39c91 0 5deg, #2d2a27 5deg 10deg);
-}
-.dial[aria-checked="false"]::before { transform: rotate(175deg); }
-.dial svg { position: relative; width: 20px; height: 20px; fill: none; stroke: var(--stamp); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.dial[aria-checked="true"] .sun, .dial[aria-checked="false"] .moon { display: none; }
-@media (prefers-reduced-motion: reduce) { .dial::before { transition: none; } }
-.lamp { width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffd3a6, var(--stamp) 45%, #6d3305); }
-/* El piloto parpadea mientras se guarda el borrador y se apaga si no se puede. */
-.lamp.saving { animation: blink .5s steps(2, jump-none) infinite; box-shadow: 0 0 8px var(--stamp); }
-.lamp.failed { background: radial-gradient(circle at 35% 35%, #6a6159, #2a2622 60%); }
-@keyframes blink { 50% { opacity: .25; box-shadow: none; } }
-.flash {
-  width: 34px; height: 30px; border-radius: 4px;
-  background: repeating-linear-gradient(180deg, #d9d5c8 0 2px, #9c978a 2px 4px);
-  box-shadow: inset 0 0 0 3px #55504a;
-}
-.finder {
-  width: 46px; height: 38px; border-radius: 5px; box-shadow: inset 0 0 0 4px #0b0b0b;
-  background: linear-gradient(135deg, #27343a 0 30%, #07090a 31% 62%, #17242a 63%);
-}
-#newPost { grid-column: 1 / -1; justify-self: start; }
-/* En pantallas estrechas sobra adorno: el nombre debe caber entero. */
-@media (max-width: 369px) { .lamp, .flash { display: none; } }
-header > p { grid-column: 1 / -1; color: var(--alert); font-size: .875rem; }
 
-.columns { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+/* ---------- Cabecera: título grande ---------- */
+header { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: end; padding-top: 6px; }
+h1 { margin: 0; font: 700 var(--t-titulo)/1.1 var(--sf); letter-spacing: -.012em; }
+.sub { display: flex; align-items: center; gap: 7px; margin-top: 2px; color: var(--tinta-2); font-size: var(--t-nota); }
+.acciones { display: flex; gap: 10px; padding-bottom: 2px; }
+header > p { grid-column: 1 / -1; color: var(--rojo); font-size: var(--t-nota); margin-top: 6px; }
+
+/* El piloto: punto que late mientras se guarda el borrador y se pone rojo si no se puede. */
+.lamp { width: 7px; height: 7px; border-radius: 50%; background: var(--tinta-2); opacity: .55; transition: background-color var(--medio); }
+.lamp.saving { background: var(--acento-texto); opacity: 1; animation: latido .9s ease-in-out infinite; }
+.lamp.failed { background: var(--rojo); opacity: 1; }
+@keyframes latido { 50% { transform: scale(.55); opacity: .5; } }
+
+/* ---------- Botones ---------- */
+button, .pick {
+  font: inherit; color: var(--acento-texto); cursor: pointer; border: 0; border-radius: 999px;
+  min-height: 44px; padding: 0 18px; background: var(--relleno); font-weight: 600;
+  transition: transform .2s var(--llegar), filter .15s ease, background-color var(--medio), color var(--medio);
+  -webkit-tap-highlight-color: transparent;
+}
+button:active:not(:disabled), .pick:active { transform: scale(.97); transition-duration: .06s; }
+@media (hover: hover) and (pointer: fine) {
+  button:hover:not(:disabled), .pick:hover { filter: brightness(.96); }
+  :root[data-theme="dark"] button:hover:not(:disabled) { filter: brightness(1.15); }
+}
+button:disabled { opacity: .4; cursor: default; }
+.secundario { background: var(--relleno); color: var(--acento-texto); }
+.primary { background: var(--acento); color: var(--sobre-acento); }
+.destructivo { color: var(--rojo); }
+.enlace { background: none; padding: 0 4px; font-weight: 400; }
+.enlace.fuerte { font-weight: 600; }
+.redondo { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; flex: none; }
+.redondo svg { width: 21px; height: 21px; grid-area: 1 / 1; }
+.redondo.vidrio { color: var(--g-tinta); background: var(--g-fondo); }
+
+:focus-visible, .pick:focus-within, .fila:has(> select:focus-visible) {
+  outline: 3px solid color-mix(in srgb, var(--acento) 60%, transparent); outline-offset: 2px;
+}
+.lista :focus-visible, .lista .pick:focus-within { outline-offset: -3px; }
+
+/* Tema: el sol y la luna se cruzan al girar. */
+#themeSwitch svg { transition: opacity var(--medio), transform .45s var(--llegar); }
+#themeSwitch[aria-checked="true"] .sun, #themeSwitch[aria-checked="false"] .moon { opacity: 0; transform: rotate(-90deg) scale(.5); }
+
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > * { flex: 1 1 0; min-width: 120px; }
 .stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 
-/* ---------- Teclas ---------- */
-button, .pick, select {
-  font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; color: var(--key-ink); cursor: pointer;
-  border: 1px solid var(--edge); background: linear-gradient(180deg, var(--key-hi), var(--key-lo));
-  box-shadow: inset 0 1px 0 var(--shine), 0 2px 0 var(--key-shadow);
-}
-button, .pick { transition: transform .18s cubic-bezier(.3, 1.6, .5, 1), box-shadow .18s ease, filter .15s ease; }
-/* Se hunde rápido y vuelve con un pequeño rebote, como una tecla con muelle. */
-button:active:not(:disabled), .pick:active {
-  transform: translateY(2px); box-shadow: inset 0 2px 4px rgb(0 0 0 / .5); transition-duration: .05s;
-}
-@media (hover: hover) and (pointer: fine) {
-  button:hover:not(:disabled), .pick:hover { filter: brightness(1.08); }
-}
-button:disabled { opacity: .5; cursor: default; }
-.primary, .pick.primary {
-  background: linear-gradient(180deg, var(--primary-hi), var(--primary-lo)); color: var(--primary-ink); font-weight: 600;
-  box-shadow: inset 0 1px 0 var(--primary-shine), 0 2px 0 var(--key-shadow);
-}
-.pick { display: block; text-align: center; }
-.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.pick:focus-within, button:focus-visible, .ornaments .dial:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
-canvas:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
-.row { display: flex; gap: 8px; flex-wrap: wrap; }
-.row > * { flex: 1 1 0; min-width: 90px; }
-.toggle[aria-pressed="true"] {
-  background: var(--pressed); border-color: var(--mark); font-weight: 600; box-shadow: inset 0 2px 5px rgb(0 0 0 / .6);
-}
-
-/* ---------- Visor y película ---------- */
+/* ---------- La foto ---------- */
+.columns { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+.stage { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.stage, .grupo { scroll-margin-top: 14px; }
+.visor { position: relative; align-self: center; width: 100%; }
 #view {
-  display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: #fff; cursor: default;
-  box-shadow: 0 0 0 6px #0c0b0a, 0 0 0 7px rgb(255 255 255 / .12), 0 10px 24px rgb(0 0 0 / .6);
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: #fff; border-radius: var(--r-papel);
+  box-shadow: 0 22px 44px -22px rgb(0 0 0 / .5), 0 0 0 .5px rgb(0 0 0 / .1);
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
 }
-.stage { padding: 20px; gap: 16px; position: relative; }
-
-/* Obturador: un diafragma que se cierra y se abre, y luego el flash. */
-.shutter { position: absolute; z-index: 1; overflow: hidden; pointer-events: none; display: grid; place-items: center; }
-.shutter span {
-  width: 150%; aspect-ratio: 1; border-radius: 50%; flex: none;
-  box-shadow: 0 0 0 100vmax #0b0a09, inset 0 0 0 2px rgb(255 255 255 / .12);
-  background: repeating-conic-gradient(transparent 0 58deg, rgb(255 255 255 / .06) 58deg 60deg);
-  animation: iris .42s cubic-bezier(.6, 0, .4, 1) both;
-}
-.shutter::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash .45s ease-out .36s; }
-@keyframes iris {
-  0% { transform: scale(1) rotate(0); }
-  45%, 55% { transform: scale(0) rotate(50deg); }
-  100% { transform: scale(1) rotate(0); }
-}
-@keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
-/* Solo se bloquea el desplazamiento táctil si la foto se puede reencuadrar. */
 #view.draggable { touch-action: none; cursor: grab; }
+#view.draggable:active { cursor: grabbing; }
 .counter {
-  align-self: center; padding: 1px 10px; border-radius: 4px; background: #0c0b0a; color: var(--stamp);
-  font: 400 .75rem/2 var(--engraved); letter-spacing: .08em;
-  text-shadow: 0 0 6px rgb(255 154 60 / .6);
+  position: absolute; top: 12px; right: 12px; margin: 0; padding: 0 12px; border-radius: 999px;
+  font: 600 13px/30px var(--sf); font-variant-numeric: tabular-nums; letter-spacing: .02em;
 }
 /* Tambor del contador: la cifra vieja sube y entra la nueva. */
-.counter .digit { display: inline-block; height: 2em; overflow: hidden; vertical-align: top; white-space: pre; }
-.counter .reel { display: flex; flex-direction: column; animation: reel .42s cubic-bezier(.4, 1.5, .5, 1) both; }
+.counter .digit { display: inline-block; height: 30px; overflow: hidden; vertical-align: top; white-space: pre; }
+.counter .reel { display: flex; flex-direction: column; animation: reel .42s var(--llegar) both; }
 @keyframes reel { from { transform: translateY(0); } to { transform: translateY(-50%); } }
-/* Tira de negativos, con sus perforaciones. */
+
+/* Brillo de papel fotográfico cuando las fotos quedan listas. */
+.visor.brillo::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: var(--r-papel);
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .7) 50%, transparent 65%);
+  animation: brillo .9s ease-out both;
+}
+@keyframes brillo { from { transform: translateX(-100%); opacity: 1; } to { transform: translateX(100%); opacity: 1; } }
+.visor.brillo { overflow: hidden; }
+
+/* ---------- Tira y hoja de contactos ---------- */
+.tira-fila { display: flex; gap: 10px; align-items: center; min-width: 0; }
 .strip {
-  --holes: repeating-linear-gradient(90deg, #8d867c 0 6px, transparent 6px 15px);
-  display: flex; gap: 8px; overflow-x: auto; flex-shrink: 0; padding: 16px 10px; border-radius: 6px;
-  background-color: #0c0b0a; background-image: var(--holes), var(--holes); background-repeat: repeat-x;
-  background-size: 15px 5px; background-position: 5px 5px, 5px calc(100% - 5px); background-attachment: local;
+  flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; padding: 4px 3px; scrollbar-width: none;
 }
+.strip::-webkit-scrollbar { display: none; }
 .strip button {
-  flex: 0 0 60px; height: 75px; padding: 0; background: #fff; overflow: hidden; border-radius: 2px; box-shadow: none;
+  flex: 0 0 52px; height: 65px; padding: 0; min-height: 0; border-radius: var(--r-mini); overflow: hidden;
+  background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .12);
 }
-.strip button[aria-pressed="true"] { outline: 3px solid var(--stamp); outline-offset: 1px; }
+.strip button[aria-pressed="true"] { outline: 2.5px solid var(--acento-texto); outline-offset: 2px; }
 .strip canvas { width: 100%; height: 100%; display: block; }
+#contactSheet .una, #contactSheet[aria-pressed="true"] .rejilla { display: none; }
+#contactSheet[aria-pressed="true"] .una { display: block; }
 
-/* ---------- Campos y diales ---------- */
-label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--soft); min-width: 0; }
-input[type="text"], textarea, select {
-  font-family: var(--text); font-size: 17px; line-height: 1.4; color: var(--ink); width: 100%; min-height: 44px; min-width: 0;
-  background: var(--field); border: 1px solid var(--edge); border-radius: 8px; padding: 10px;
-  box-shadow: inset 0 2px 5px rgb(0 0 0 / .5), 0 1px 0 rgb(255 255 255 / .1);
+.stage.contactos .visor { display: none; }
+.stage.contactos .tira-fila { align-items: flex-start; }
+.stage.contactos .strip {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; overflow: visible; padding: 3px;
+  mask-image: none !important;
 }
-::placeholder { color: var(--placeholder); }
+.stage.contactos .strip button { height: auto; aspect-ratio: 4 / 5; border-radius: var(--r-papel); box-shadow: 0 8px 18px -10px rgb(0 0 0 / .5), 0 0 0 .5px rgb(0 0 0 / .1); }
+::view-transition-group(foto) { animation-duration: .45s; animation-timing-function: var(--apple); }
+
+/* La descripción tal como saldrá, bajo la foto. Solo con fotos. */
+.post-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0 4px; }
+.stage:has(.strip[hidden]) .post-text, .stage.contactos .post-text { display: none; }
+.post-text p {
+  width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--t-nota); line-height: 1.45;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+}
+.post-text button { margin-left: -4px; }
+
+/* ---------- Grupos (listas de iOS) ---------- */
+.grupo { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+h2 { margin: 0 0 2px 4px; font: 700 var(--t-grupo)/1.2 var(--sf); letter-spacing: -.01em; }
+.subgrupo { margin: 10px 0 -2px 16px; font: 400 13px/1.3 var(--sf); text-transform: uppercase; letter-spacing: .02em; color: var(--tinta-2); }
+.lista { background: var(--tarjeta); border-radius: var(--r-lista); overflow: hidden; }
+.fila {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  min-height: 48px; padding: 0 16px; width: 100%; color: var(--tinta); font-size: var(--t-texto);
+  transition: background-color var(--rapido);
+}
+/* Línea fina entre filas visibles, sangrada como en Ajustes. */
+.lista > .fila:not([hidden]) ~ .fila::before {
+  content: ""; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--separador);
+}
+.fila:focus-within { background: var(--relleno); }
+label.fila:not(.columna) > span:first-child { flex: none; max-width: 48%; }
+.fila.columna { flex-direction: column; align-items: stretch; gap: 6px; padding: 12px 16px; }
+.fila.columna > span { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 10px; align-items: baseline; }
+.fila.columna > span small { flex-basis: 100%; margin-top: 1px; }
+.fila.columna output { color: var(--tinta-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+input[type="text"] {
+  flex: 1; min-width: 0; border: 0; background: transparent; outline: none; text-align: right;
+  font: inherit; color: var(--tinta); padding: 12px 0; min-height: 48px;
+}
+::placeholder { color: var(--tinta-2); opacity: 1; }
 select {
-  -webkit-appearance: none; appearance: none; padding-right: 32px;
-  background-image: linear-gradient(45deg, transparent 50%, var(--soft) 50%), linear-gradient(135deg, var(--soft) 50%, transparent 50%);
-  background-size: 6px 6px; background-repeat: no-repeat;
-  background-position: calc(100% - 17px) 55%, calc(100% - 11px) 55%;
+  -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; border: 0; outline: none; text-align: right; text-align-last: right;
+  font: inherit; color: var(--tinta-2); min-height: 48px; padding: 0 20px 0 0; background: transparent no-repeat right center / 11px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  cursor: pointer;
 }
-input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; }
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 8px; border-radius: 4px; background: #100f0e; box-shadow: 0 1px 0 rgb(255 255 255 / .16);
+textarea {
+  width: 100%; border: 0; outline: none; background: transparent; resize: vertical; padding: 0;
+  font: var(--t-texto)/1.45 var(--sf); color: var(--tinta);
 }
-input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: #100f0e; }
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 38px; height: 30px; margin-top: -11px; border-radius: 6px; border: 1px solid var(--edge);
-  background: repeating-linear-gradient(90deg, var(--knurl-hi) 0 2px, var(--knurl-lo) 2px 4px); box-shadow: 0 2px 5px rgb(0 0 0 / .7);
-}
-input[type="range"]::-moz-range-thumb {
-  width: 38px; height: 30px; border-radius: 6px; border: 1px solid var(--edge);
-  background: repeating-linear-gradient(90deg, var(--knurl-hi) 0 2px, var(--knurl-lo) 2px 4px);
-}
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.errors { margin: 0; padding-left: 18px; color: var(--alert); font-size: .9rem; }
-.errors:empty { display: none; }
-.notice { border-left: 3px solid var(--mark); padding-left: 10px; font-size: .9rem; }
-footer { text-align: center; background: rgb(0 0 0 / .65); border-radius: 8px; padding: 8px; }
-footer.soft { color: #d8d3ca; }
-.update {
-  position: sticky; top: env(safe-area-inset-top); z-index: 6; display: flex; gap: 10px; align-items: center;
-  justify-content: space-between; background: var(--metal); border: 2px solid var(--mark); border-radius: 8px; padding: 10px;
-}
+input[type="range"] { width: 100%; height: 32px; margin: 0; accent-color: var(--acento); cursor: pointer; }
 
-/* ---------- Mis cámaras ---------- */
-dialog { width: min(94vw, 460px); max-height: 88dvh; padding: 16px; color: var(--ink); overflow: auto; }
-dialog[open] { display: flex; flex-direction: column; gap: 14px; }
-dialog::backdrop { background: rgb(0 0 0 / .75); }
-#cameraList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-#cameraList li { display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--edge); padding-bottom: 12px; }
-#cameraList label { flex-direction: row; align-items: center; gap: 12px; color: var(--ink); font-size: 1rem; min-height: 44px; }
-#cameraList label span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
-#cameraList small { color: var(--soft); }
-input[type="radio"] { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--stamp); }
+/* Filas que son acciones: icono y texto en azul. */
+.fila.accion {
+  justify-content: flex-start; gap: 12px; color: var(--acento-texto); background: none; border-radius: 0;
+  font-weight: 400; text-align: left; cursor: pointer;
+}
+.fila.accion svg { width: 22px; height: 22px; flex: none; }
+.fila.accion:active:not(:disabled) { transform: none; background: var(--relleno); }
+.pick { display: flex; }
+.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+/* Mover antes · Mover después · Quitar foto */
+.herramientas { padding: 0; gap: 0; }
+.herramientas button {
+  flex: 1 1 0; min-width: 0; min-height: 58px; border-radius: 0; background: none; padding: 8px 4px 7px;
+  font-size: 13px; font-weight: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+}
+.herramientas button + button { box-shadow: inset .5px 0 0 var(--separador); }
+.herramientas button svg { width: 20px; height: 20px; flex: none; }
+.herramientas button:active:not(:disabled) { transform: none; background: var(--relleno); }
+
+/* Recortar / Foto entera: control segmentado. */
+#fitTools { padding: 8px 12px; }
+.segmento { display: flex; width: 100%; padding: 2px; border-radius: 10px; background: var(--relleno); }
+.segmento button {
+  flex: 1; min-height: 36px; border-radius: 8px; background: none; color: var(--tinta); font-weight: 500; font-size: var(--t-nota);
+  transition: background-color var(--medio) var(--apple), box-shadow var(--medio);
+}
+.segmento button[aria-pressed="true"] { background: var(--segmento); font-weight: 600; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 0 0 .5px rgb(0 0 0 / .04); }
+
+.nota { color: var(--tinta-2); font-size: var(--t-nota); padding: 0 4px; }
+.errors { margin: 0; padding: 0 4px; list-style: none; color: var(--rojo); font-size: var(--t-nota); }
+.errors:empty { display: none; }
+.notice {
+  padding: 12px 16px; border-radius: var(--r-lista); font-size: var(--t-nota);
+  background: color-mix(in srgb, var(--acento) 12%, var(--tarjeta));
+}
+#copy, #prepare { min-height: 50px; font-size: var(--t-texto); }
 
 /* ---------- Guardar ---------- */
-progress { -webkit-appearance: none; appearance: none; width: 100%; height: 10px; border: 0; border-radius: 5px; overflow: hidden; background: #100f0e; }
-progress::-webkit-progress-bar { background: #100f0e; }
-/* Luz roja de laboratorio mientras se preparan. */
-progress::-webkit-progress-value { background: #d6331f; box-shadow: 0 0 10px #ff4a30; }
-progress::-moz-progress-bar { background: #d6331f; }
-#outputs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
-#outputs li { display: flex; flex-direction: column; gap: 10px; }
-#outputs img { width: 100%; height: auto; aspect-ratio: 4 / 5; display: block; background: #fff; }
-/* ---------- Revelado: la imagen emerge del papel ---------- */
+progress { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border: 0; border-radius: 3px; overflow: hidden; background: var(--relleno-fuerte); }
+progress::-webkit-progress-bar { background: var(--relleno-fuerte); }
+progress::-webkit-progress-value { background: var(--acento); border-radius: 3px; transition: width .3s var(--salida); }
+progress::-moz-progress-bar { background: var(--acento); }
+#outputs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 12px; }
+#outputs li { display: flex; flex-direction: column; gap: 8px; }
+#outputs img {
+  width: 100%; height: auto; aspect-ratio: 4 / 5; display: block; background: #fff; border-radius: var(--r-papel);
+  box-shadow: 0 12px 24px -14px rgb(0 0 0 / .5), 0 0 0 .5px rgb(0 0 0 / .1);
+}
+#outputs button { min-height: 40px; font-size: var(--t-nota); }
+
+/* ---------- Revelado Polaroid: la imagen sale lechosa y gana color ---------- */
 .developing { animation: develop 2.4s cubic-bezier(.35, .1, .3, 1) both; }
-@keyframes develop {
-  0% { filter: contrast(.08) brightness(1.95) sepia(1) saturate(.3) blur(2px); }
-  30% { filter: contrast(.35) brightness(1.6) sepia(.95) saturate(.5) blur(1px); }
-  70% { filter: contrast(.85) brightness(1.12) sepia(.4) saturate(.85) blur(0); }
-  100% { filter: contrast(1) brightness(1) sepia(0) saturate(1) blur(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .developing, .counter .reel, .lamp.saving, header.sheen::after { animation: none; }
-  .counter .reel { transform: translateY(-50%); }
-  button, .pick { transition: none; }
-}
-
-.drop-hint, .keys-hint { display: none; }
-@media (hover: hover) and (pointer: fine) {
-  .drop-hint, .keys-hint { display: block; }
-}
-.drop-overlay {
-  position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; pointer-events: none;
-  background: rgb(0 0 0 / .75); color: var(--stamp); border: 4px dashed var(--stamp); font: 400 1.2rem/1.4 var(--engraved);
-}
-
-/* iPad y Mac: vista previa fija a la izquierda y ajustes a la derecha.
-   La altura mínima deja al iPhone apaisado en una columna. */
-@media (min-width: 700px) and (min-height: 500px) {
-  main { max-width: 1180px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
-  /* La tapa se queda arriba; lo de la derecha pasa por debajo. */
-  .cap {
-    position: sticky; top: 0; z-index: 5;
-    margin-top: calc(-1 * max(14px, env(safe-area-inset-top)));
-    padding-top: max(14px, env(safe-area-inset-top));
-    background: var(--leather) url("./assets/leather.png") repeat; background-size: 128px;
-    box-shadow: 0 10px 12px -8px rgb(0 0 0 / .6);
-  }
-  header { grid-template-columns: 1fr auto auto; padding: 12px 20px; }
-  #newPost { grid-column: auto; margin-left: 12px; }
-  .columns { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 42%, 440px); align-items: start; }
-  .columns > * { grid-column: 2; }
-  /* Ocupa las filas de los siete bloques de la derecha. */
-  .columns > .stage { grid-column: 1; grid-row: 1 / span 7; position: sticky; top: calc(var(--cap-h, 90px) + 18px); }
-  #view {
-    width: min(100%, max(220px, calc((100vh - 325px) * .8)));
-    width: min(100%, max(220px, calc((100dvh - 325px) * .8)));
-    margin: 0 auto;
-  }
-  .strip { justify-content: safe center; }
-  #outputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-}
-
-/* ===== v0.2.0: dirección A («Cuerpo y visor») con la descripción de la C =====
-   La cámara son dos piezas: la tapa y el visor. Los ajustes son la pantalla
-   trasera: sin placa ni sombra, separados por una línea fina. En claro van sobre
-   una sola superficie plateada para que el texto no quede sobre el cuero negro. */
-:root {
-  /* Radios por jerarquía: cuanto más grande la pieza, más redonda. */
-  --r-pelicula: 2px; --r-pieza: 4px; --r-tecla: 8px; --r-placa: 12px; --r-tapa: 22px;
-  /* Escala de letra (Jost, base 17 px). */
-  --t-ayuda: 14px; --t-etiqueta: 15px; --t-texto: 17px; --t-bloque: 20px; --t-marca: 24px;
-  --trasera: transparent; --trasera-linea: rgb(255 255 255 / .12);
-}
-:root[data-theme="light"] { --trasera: var(--metal); --trasera-linea: rgb(0 0 0 / .16); }
-
-h1 { font-size: var(--t-marca); }
-/* Michroma queda para la marca y el contador; los títulos, en Jost. */
-h2 { font: 600 var(--t-bloque)/1.3 var(--text); letter-spacing: 0; text-shadow: none; }
-.soft { font-size: var(--t-ayuda); }
-label, .errors, .notice, header > p { font-size: var(--t-etiqueta); }
-
-/* Fuera el adorno que no informa; el piloto se queda (dice si se guarda el borrador). */
-.flash, .finder { display: none; }
-
-.columns { gap: 0; }
-.columns > section:not(.stage) {
-  background: var(--trasera); border: 0; border-top: 1px solid var(--trasera-linea);
-  border-radius: 0; box-shadow: none; padding: 18px 14px;
-}
-.columns > section:first-child { border-top: 0; border-radius: var(--r-placa); }
-.stage { margin-block: 18px; }
-.stage + section { border-top: 0; border-radius: var(--r-placa) var(--r-placa) 0 0; }
-.columns > section:has(+ footer) { border-radius: 0 0 var(--r-placa) var(--r-placa); }
-footer { margin-top: 18px; }
-
-/* Recortar / Foto entera: un selector de dos posiciones. */
-.segmento { gap: 0; flex-wrap: nowrap; }
-.segmento > * { min-width: 0; }
-.segmento > :first-child { border-radius: var(--r-tecla) 0 0 var(--r-tecla); }
-.segmento > :last-child { border-radius: 0 var(--r-tecla) var(--r-tecla) 0; border-left: 0; }
-.segmento .toggle[aria-pressed="true"] {
-  border-color: var(--edge); box-shadow: inset 0 2px 5px rgb(0 0 0 / .6), inset 0 -3px 0 var(--mark);
-}
-
-/* Radios sueltos llevados a la escala. */
-.strip, .counter, progress { border-radius: var(--r-pieza); }
-.strip button { border-radius: var(--r-pelicula); }
-input[type="range"]::-webkit-slider-thumb { border-radius: var(--r-pieza); }
-input[type="range"]::-moz-range-thumb { border-radius: var(--r-pieza); }
-
-/* La descripción tal como saldrá, bajo la película. Solo con fotos. */
-.post-text { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
-.strip[hidden] + .post-text { display: none; }
-.post-text p {
-  width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--t-texto); line-height: 1.45;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
-}
-
-@media (min-width: 700px) and (min-height: 500px) {
-  .columns { row-gap: 0; column-gap: 18px; }
-  .stage { margin-block: 0; }
-  .columns > section:first-child { border-radius: var(--r-placa) var(--r-placa) 0 0; }
-  .stage + section { border-top: 1px solid var(--trasera-linea); border-radius: 0; }
-  /* Tres líneas y el botón al lado: el visor pierde lo mínimo. */
-  .post-text { flex-direction: row; align-items: flex-end; gap: 12px; }
-  .post-text p { -webkit-line-clamp: 3; }
-  .post-text button { flex: none; }
-  #view {
-    width: min(100%, max(220px, calc((100vh - 425px) * .8)));
-    width: min(100%, max(220px, calc((100dvh - 425px) * .8)));
-  }
-}
-/* ===== fin v0.2.0 ===== */
-
-/* ===== v0.2.1: arreglos de la auditoría (propuestas/fase4-auditoria.md) ===== */
-/* P1: en oscuro el campo se confundía con el cuero (1,1:1). El filo claro da
-   ≥ 3:1 frente al cuero y frente al interior del campo. En claro ya bastaba. */
-:root { --campo-borde: #8a847a; }
-:root[data-theme="light"] { --campo-borde: var(--edge); }
-input[type="text"], textarea, select { border-color: var(--campo-borde); }
-
-/* P2: texto solo para el lector de pantalla (el contador «Foto 2 de 3»). */
-.solo-lector {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
-}
-
-/* P2: revelado sin desenfoque. El blur sobre 20 fotos grandes daba tirones;
-   el papel que se aclara y el contraste que sube bastan para el efecto. */
 @keyframes develop {
   0% { filter: contrast(.08) brightness(1.95) sepia(1) saturate(.3); }
   30% { filter: contrast(.35) brightness(1.6) sepia(.95) saturate(.5); }
   70% { filter: contrast(.85) brightness(1.12) sepia(.4) saturate(.85); }
   100% { filter: none; }
 }
-/* ===== fin v0.2.1 ===== */
 
-/* ===== v0.3.0: ideas de Magic UI que dicen qué ha cambiado (propuestas/fase5-magicui.html) =====
-   Duraciones de 150–250 ms. Con «reducir movimiento», nada se desplaza: queda el estado fijo. */
-:root {
-  --rapido: 180ms; --medio: 240ms; --salida: cubic-bezier(.2, .7, .25, 1);
-  /* Tinte de «esto acaba de cambiar», sacado del fechador. */
-  --cambio: color-mix(in srgb, var(--mark) 28%, transparent);
+/* ---------- Barra de pestañas flotante ---------- */
+.barra {
+  position: sticky; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 20;
+  display: flex; gap: 10px; align-items: center; margin-top: -8px; pointer-events: none;
 }
-:root[data-theme="light"] { --cambio: color-mix(in srgb, var(--mark) 18%, transparent); }
-
-/* F1: la foto nueva entra desde la derecha y queda marcada (discontinuo, para no
-   confundirse con la elegida, que lleva filo continuo). */
-.strip button.entra { animation: entra var(--medio) var(--salida) both; }
-@keyframes entra { from { transform: translateX(14px); opacity: 0; } }
-.strip button.recien:not([aria-pressed="true"]) { outline: 2px dashed var(--stamp); outline-offset: 1px; }
-
-/* F2: lupa. */
-#view { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.lupa {
-  position: absolute; z-index: 2; width: 140px; height: 140px; border-radius: 50%; pointer-events: none;
-  border: 2px solid var(--stamp); box-shadow: 0 6px 16px rgb(0 0 0 / .55); background: var(--field);
+.barra > * { pointer-events: auto; }
+.pestanas { flex: 1; display: flex; height: 62px; padding: 4px; border-radius: 999px; }
+.pestanas a {
+  flex: 1; position: relative; z-index: 1; display: grid; place-items: center; align-content: center; gap: 2px;
+  border-radius: 999px; color: var(--g-tinta); text-decoration: none; font: 600 11px/1 var(--sf);
+  transition: color .3s; -webkit-tap-highlight-color: transparent;
 }
+.pestanas a svg { width: 24px; height: 24px; }
+.pestanas a[aria-current="true"] { color: var(--acento-texto); }
+.gota {
+  position: absolute; top: 4px; bottom: 4px; left: 4px; width: 0; border-radius: 999px; z-index: 0;
+  background: var(--relleno-fuerte); box-shadow: inset 0 .5px 0 rgb(255 255 255 / .45);
+}
+.preparar { width: 62px; height: 62px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--g-tinta); background: var(--g-fondo); }
+.preparar .icono { width: 25px; height: 25px; grid-area: 1 / 1; stroke-width: 2; transition: opacity var(--medio), transform .4s var(--llegar); }
+.preparar .hecho { opacity: 0; transform: scale(.5); color: var(--acento-texto); }
+.preparar.listo .flecha { opacity: 0; transform: scale(.5); }
+.preparar.listo .hecho { opacity: 1; transform: none; }
+.preparar .anillo { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.preparar .anillo circle {
+  stroke: var(--acento); stroke-width: 3; stroke-dasharray: 100; stroke-dashoffset: var(--falta, 100);
+  transition: stroke-dashoffset .3s var(--salida), opacity .3s;
+}
+.preparar:not(.cargando) .anillo circle { opacity: 0; }
+.preparar:disabled { opacity: 1; }
+.preparar:disabled .icono { opacity: .35; }
+
+footer { text-align: center; font-size: 13px; padding-top: 4px; }
+
+/* ---------- Aviso de versión ---------- */
+.update {
+  position: sticky; top: max(8px, env(safe-area-inset-top)); z-index: 30; display: flex; gap: 12px; align-items: center;
+  justify-content: space-between; border-radius: 22px; padding: 8px 8px 8px 16px; font-size: var(--t-nota);
+}
+
+/* ---------- Mis cámaras: hoja que sube desde abajo ---------- */
+dialog {
+  width: 100%; max-width: 560px; max-height: 90dvh; margin: auto auto 0; padding: 10px 16px calc(20px + env(safe-area-inset-bottom));
+  border: 0; border-radius: var(--r-hoja) var(--r-hoja) 0 0; background: var(--fondo); color: var(--tinta); overflow: auto;
+  box-shadow: 0 -10px 40px rgb(0 0 0 / .25);
+}
+dialog[open] { display: flex; flex-direction: column; gap: 14px; animation: subir .45s var(--apple); }
+dialog::before { content: ""; align-self: center; width: 36px; height: 5px; border-radius: 3px; background: var(--relleno-fuerte); flex: none; }
+dialog::backdrop { background: rgb(0 0 0 / .35); animation: oscurecer .3s ease-out; }
+@keyframes subir { from { transform: translateY(100%); } }
+@keyframes oscurecer { from { opacity: 0; } }
+.hoja-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hoja-cabecera h2 { margin: 0 0 0 4px; }
+#cameraList { list-style: none; margin: 0; padding: 0; background: var(--tarjeta); border-radius: var(--r-lista); overflow: hidden; }
+#cameraList li { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px 16px 6px; }
+#cameraList li + li::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; height: .5px; background: var(--separador); }
+#cameraList li.soft { color: var(--tinta-2); padding: 14px 16px; font-size: var(--t-nota); }
+#cameraList label { display: flex; align-items: center; gap: 14px; min-height: 44px; cursor: pointer; }
+#cameraList label span { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+#cameraList strong { font-weight: 400; }
+#cameraList .row { gap: 4px; padding-left: 32px; }
+#cameraList .row button { flex: none; min-width: 0; background: none; padding: 0 8px; font-weight: 400; font-size: var(--t-nota); }
+#cameraList .row button:last-child { color: var(--rojo); }
+input[type="radio"] { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--acento); }
+
+/* ---------- Arrastrar fotos ---------- */
+.drop-overlay {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; pointer-events: none;
+  background: rgb(0 0 0 / .2); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+}
+.drop-overlay p {
+  padding: 28px 40px; border-radius: 28px; border: 2px dashed var(--acento-texto); background: var(--g-fondo);
+  color: var(--tinta); font: 600 var(--t-grupo)/1.2 var(--sf);
+}
+
+.drop-hint, .keys-hint { display: none; }
+@media (hover: hover) and (pointer: fine) { .drop-hint, .keys-hint { display: block; } }
 .lupa-hint { display: none; }
 @media (pointer: coarse) { .lupa-hint { display: block; } }
 
-/* F3: la tira se difumina solo por el lado donde quedan fotos ocultas. */
+/* ---------- Ideas que dicen qué ha cambiado (de la 0.3.0) ---------- */
+/* La foto nueva entra desde la derecha y queda marcada con filo discontinuo. */
+.strip button.entra { animation: entra var(--medio) var(--salida) both; }
+@keyframes entra { from { transform: translateX(14px); opacity: 0; } }
+.strip button.recien:not([aria-pressed="true"]) { outline: 2px dashed var(--acento-texto); outline-offset: 2px; }
+
+/* Lupa: una lente de vidrio. */
+.lupa {
+  position: absolute; z-index: 2; width: 140px; height: 140px; border-radius: 50%; pointer-events: none; background: var(--tarjeta);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .6), 0 0 0 .5px rgb(0 0 0 / .25), 0 0 0 4px rgb(255 255 255 / .35), 0 18px 34px -10px rgb(0 0 0 / .5);
+}
+
+/* La tira se difumina solo por el lado donde quedan fotos ocultas. */
 @property --izq { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --der { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .strip {
@@ -420,47 +382,89 @@ input[type="text"], textarea, select { border-color: var(--campo-borde); }
   transition: --izq var(--rapido), --der var(--rapido);
 }
 
-/* D1: la línea que acaba de cambiar en la vista bajo la foto. */
-.post-text p span { border-radius: var(--r-pieza); transition: background-color var(--medio) ease-out; }
+/* La línea que acaba de cambiar en la vista bajo la foto. */
+.post-text p span { border-radius: 4px; transition: background-color var(--medio) ease-out; }
 .post-text p .cambia { background-color: var(--cambio); transition-duration: 0ms; }
 
-/* D2: comparación antes de rehacer. El signo (− / +) y el tachado no dependen del color. */
-.compara {
-  display: flex; flex-direction: column; gap: 2px; padding: 8px; font-size: var(--t-etiqueta);
-  background: var(--field); color: var(--ink); border: 1px solid var(--campo-borde); border-radius: var(--r-tecla);
-}
-.compara p { white-space: pre-wrap; overflow-wrap: anywhere; padding: 2px 6px; border-radius: var(--r-pieza); }
-.compara .sale { text-decoration: line-through; color: var(--soft); }
+/* Comparación antes de rehacer. El signo y el tachado no dependen del color. */
+.compara { display: flex; flex-direction: column; gap: 2px; padding: 10px; font-size: var(--t-nota); background: var(--tarjeta); border-radius: var(--r-lista); }
+.compara p { white-space: pre-wrap; overflow-wrap: anywhere; padding: 2px 6px; border-radius: 4px; }
+.compara .sale { text-decoration: line-through; color: var(--tinta-2); }
 .compara .entra { background: var(--cambio); }
 .compara b { display: inline-block; width: 1.2em; font-weight: 600; }
 
-/* D3: el botón confirma en su sitio. */
-.copiar { display: grid; }
+/* El botón confirma en su sitio. */
+.copiar { display: grid; place-items: center; }
 .copiar > span { grid-area: 1 / 1; transition: opacity var(--rapido), transform var(--rapido) var(--salida); }
-.copiar .hecho { opacity: 0; transform: translateY(6px); }
+.copiar .hecho { opacity: 0; transform: translateY(6px); display: inline-flex; align-items: center; gap: 6px; }
+.copiar .hecho::before {
+  content: ""; width: 17px; height: 17px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .copiar.ok .normal { opacity: 0; transform: translateY(-6px); }
 .copiar.ok .hecho { opacity: 1; transform: none; }
 
-/* G1: «Preparar» late dos veces cuando lo preparado deja de valer. */
-#prepare.pulso { animation: pulso 400ms ease-out 2; }
-@keyframes pulso { from { box-shadow: 0 0 0 0 var(--stamp); } to { box-shadow: 0 0 0 10px transparent; } }
+/* «Preparar» late dos veces cuando lo preparado deja de valer. */
+#prepare.pulso, .preparar.pulso { animation: pulso 400ms ease-out 2; }
+@keyframes pulso { from { box-shadow: 0 0 0 0 var(--acento); } to { box-shadow: 0 0 0 10px transparent; } }
 
-/* G2: la cifra de «Preparar N fotos» rueda al cambiar. */
+/* La cifra de «Preparar N fotos» rueda al cambiar. */
 .cifra { display: inline-block; height: 1.2em; line-height: 1.2; overflow: hidden; vertical-align: top; font-variant-numeric: tabular-nums; }
 .cifra .rueda { display: flex; flex-direction: column; animation: rueda var(--medio) var(--salida) both; }
 .cifra .rueda.baja { animation-name: rueda-baja; }
 @keyframes rueda { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 @keyframes rueda-baja { from { transform: translateY(-50%); } to { transform: translateY(0); } }
 
-/* K1: la cámara añadida o editada se señala y se apaga. */
-#cameraList li { transition: background-color var(--medio) ease-out 600ms; border-radius: var(--r-tecla); }
+/* La cámara añadida o editada se señala y se apaga. */
+#cameraList li { transition: background-color var(--medio) ease-out 600ms; }
 #cameraList li.nueva { background-color: var(--cambio); transition-duration: 0ms; }
 
+.solo-lector {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ---------- iPad y Mac: foto fija a la izquierda, ajustes a la derecha ---------- */
+@media (min-width: 700px) and (min-height: 500px) {
+  main { max-width: 1180px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); gap: 18px; }
+  .cap {
+    position: sticky; top: 0; z-index: 25;
+    /* De borde a borde de la ventana, aunque main tenga ancho máximo. */
+    margin: calc(-1 * max(12px, env(safe-area-inset-top))) calc(50% - 50vw) 0;
+    padding: max(12px, env(safe-area-inset-top)) calc(50vw - 50%) 12px;
+    background: color-mix(in srgb, var(--fondo) 72%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 0 .5px 0 var(--separador);
+  }
+  .columns {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 42%, 460px);
+    align-items: start; column-gap: 36px; row-gap: 30px;
+  }
+  .columns > * { grid-column: 2; }
+  /* Ocupa las filas de los siete bloques de la derecha. */
+  .columns > .stage { grid-column: 1; grid-row: 1 / span 7; position: sticky; top: calc(var(--cap-h, 90px) + 18px); }
+  .stage, .grupo { scroll-margin-top: calc(var(--cap-h, 90px) + 16px); }
+  /* La tira y el texto miden lo mismo que la foto. */
+  .stage { --visor: min(100%, max(220px, calc((100dvh - 330px) * .8))); }
+  .visor, .tira-fila, .post-text { width: var(--visor); align-self: center; }
+  .post-text p { -webkit-line-clamp: 3; }
+  .stage.contactos .tira-fila { width: 100%; }
+  dialog { margin: auto; border-radius: var(--r-hoja); max-width: 480px; padding-bottom: 20px; }
+  dialog::before { display: none; }
+  dialog[open] { animation: aparecer .35s var(--llegar); }
+  @keyframes aparecer { from { transform: scale(.94); opacity: 0; } }
+}
+
+/* ---------- Reducir movimiento: queda el estado final, sin desplazamientos ---------- */
 @media (prefers-reduced-motion: reduce) {
   :root { --rapido: 0ms; --medio: 0ms; }
-  .strip button.entra, .cifra .rueda { animation: none; }
+  .developing, .counter .reel, .lamp.saving, .strip button.entra, .cifra .rueda, .visor.brillo::before,
+  dialog[open], dialog::backdrop { animation: none; }
+  .counter .reel { transform: translateY(-50%); }
   .cifra .rueda { transform: translateY(-50%); }
   .cifra .rueda.baja { transform: none; }
-  #prepare.pulso { animation: none; outline: 3px solid var(--stamp); outline-offset: 3px; }
+  button, .pick, #themeSwitch svg, .preparar .icono { transition: none; }
+  #prepare.pulso, .preparar.pulso { animation: none; outline: 3px solid var(--acento); outline-offset: 3px; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 }
-/* ===== fin v0.3.0 ===== */

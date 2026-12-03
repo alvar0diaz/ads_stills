@@ -19,7 +19,7 @@ Usa la app desde su icono. Cada instalación (y Safari por separado) tiene su pr
 
 ## Usar
 
-1. **Mis cámaras** (en «Datos de la publicación»): añade tus cámaras, con sus etiquetas si quieres, y marca la predeterminada. «Otra» permite escribir una sin guardarla.
+1. **Mis cámaras** (en «Texto», dentro de «Datos de la publicación»): añade tus cámaras, con sus etiquetas si quieres, y marca la predeterminada. «Otra» permite escribir una sin guardarla.
 2. **Elegir fotos** (en el Mac, también arrastrándolas). Hasta 20.
 3. Ordena, elige «Recortar» o «Foto entera», encuadra y ajusta el grosor del marco. Para revisar un detalle, mantén pulsada la foto (en el Mac, ⌥ con el ratón encima): sale una lupa.
 4. Escribe la frase y los datos. Si retocas la descripción, no se pisa hasta que pulses «Rehacer descripción», que antes te enseña qué líneas se pierden y cuáles entran. Bajo la película ves cómo quedará; «Editar texto» te lleva al campo.
@@ -31,7 +31,7 @@ Para publicar, guarda las imágenes y súbelas a mano en Instagram.
 
 ### Tema
 
-El dial de arriba a la derecha cambia entre plata (claro) y carbón (oscuro). Mientras no lo toques, o si lo devuelves al tema del dispositivo, la app sigue al sistema.
+El botón del sol o la luna, arriba a la derecha, cambia entre claro y oscuro. Mientras no lo toques, o si lo devuelves al tema del dispositivo, la app sigue al sistema.
 
 ### Borrador y actualizaciones
 
@@ -51,6 +51,7 @@ El dial de arriba a la derecha cambia entre plata (claro) y carbón (oscuro). Mi
 
 ## Versiones
 
+- **0.4.0** (diciembre de 2026): nuevo diseño «Estudio», al estilo de iOS 26 con Liquid Glass. Título grande, la foto como protagonista, ajustes en listas agrupadas y una barra de pestañas de vidrio flotante (Fotos, Marco, Texto) con un botón redondo para preparar las fotos, cuyo anillo se llena con el progreso. Hoja de contactos para ver todas las fotos juntas, brillo de papel cuando quedan listas y revelado tipo Polaroid. Letra del sistema (SF Pro); fuera Michroma, Jost y las texturas de cuero. «Empezar otra publicación» pasa a ser el botón del lápiz. Bloques `v0.4.0` en `src/main.ts`; `src/style.css` se reescribe entero.
 - **0.3.0** (diciembre de 2026): la app dice qué ha cambiado. Fotos nuevas marcadas en la tira, que avisa si hay más; lupa sobre la vista previa; la línea de la descripción que cambia se resalta; «Rehacer descripción» enseña qué se pierde y qué entra; «Copiada ✓» en el botón; «Preparar» late si hay que repetir y su cifra rueda; la cámara guardada se señala. **Corrige** que la frase, la ciudad, el país, el mes y el año no se aplicaran a la descripción después de abrir la app (fallo desde la 0.1.0). Bloques `v0.3.0`.
 - **0.2.1** (diciembre de 2026): arreglos de la auditoría. Campos con filo claro en tema oscuro, contador «Foto 2 de 3» para lector de pantalla y revelado sin desenfoque (más ligero con muchas fotos). Bloques `v0.2.1`.
 - **0.2.0** (diciembre de 2026): la cámara se reduce a la tapa y el visor; los ajustes van sin placas. La descripción se ve bajo la foto. Textos más precisos en los botones. Código nuevo marcado con `v0.2.0` en `src/style.css` y `src/main.ts`.
@@ -78,9 +79,9 @@ npm run dev
 | `src/cameras.ts`, `src/camera-panel.ts` | Cámaras guardadas |
 | `src/draft.ts`, `src/autosave.ts` | Borrador en IndexedDB |
 | `src/share.ts`, `src/save-panel.ts` | Compartir y descargar |
-| `src/style.css`, `src/develop.ts` | Aspecto (carbón de noche, plata de día) y animación de revelado |
+| `src/style.css`, `src/develop.ts` | Aspecto (diseño «Estudio», claro y oscuro) y animación de revelado |
 
-Letras incluidas en la app, con licencia libre SIL OFL: Michroma y Jost (paquetes `@fontsource`).
+La app usa la letra del sistema (SF Pro en iPhone, iPad y Mac); no incluye letras propias.
 
 ## Despliegue
 

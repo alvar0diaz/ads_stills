@@ -84,3 +84,19 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 - Que el usuario pruebe la 0.3.0 en el iPhone, el iPad y el Mac, sobre todo la lupa con el dedo.
 - P2 sin aplicar porque cambian el aspecto: el foco de la miniatura elegida y `--mark` algo más oscuro en claro. P3 en `propuestas/fase4-auditoria.md`.
 - Desplegado el 2026-12-02 (commit f98e3d6, versión 0.3.0), con el visto bueno del usuario.
+
+### Fase 6 · Rediseño Liquid Glass (propuesta, 2026-12-03)
+
+- El usuario ve la 0.3.0 anticuada y pide estética Apple moderna con Liquid Glass, fácil de usar y con animaciones de fotografía. Es un **rediseño**: se sustituye el mundo cámara retro (cuero, Michroma, Jost).
+- `propuestas/fase6-liquid-glass.html` (con `npm run dev`): tres teléfonos interactivos. A «Visor» (app Cámara: modos y obturador, recomendada), B «Estudio» (Fotos/Ajustes de iOS 26, pestañas flotantes), C «Mesa de luz» (diapositivas, lupa de vidrio, cápsula que se expande).
+- Común: SF Pro del sistema, vidrio = desenfoque + saturación + filo de luz + reflejo que sigue al dedo. La refracción real no se promete (Safari no la permite).
+- Elegida: **B «Estudio»** (2026-12-03).
+
+### Fase 7 · Aplicar «Estudio» (hecha, 2026-12-03, versión 0.4.0)
+
+- Rediseño: `src/style.css` reescrito entero (ya no hay bloques v0.2/v0.3 de CSS; las clases que usa el TS se conservan). `index.html` reordenado con los mismos `id`. Fuera `@fontsource/jost`, `@fontsource/michroma`, `src/assets/leather.png` y `grain.png`, y en `motion.ts` `shutter` y `sheen`.
+- Estructura: título grande «Publicación» con @ads_stills y el piloto (punto) debajo; botones de vidrio para tema y «Empezar otra publicación» (lápiz, con `aria-label`). Foto, tira y descripción; grupos Fotos, Marco, Texto (con «Datos de la publicación»), Descripción y Guardar en listas de iOS. Barra de pestañas `sticky` al final de `.columns` (columna derecha en Mac/iPad).
+- Tokens: `--fondo`, `--tarjeta`, `--tinta`, `--tinta-2` (#6c6c70 / #98989f, pasan 4,5:1), `--acento` #0071e3 (blanco encima 4,6:1), `--acento-texto`, `--rojo`, vidrio `--g-*`; radios `--r-papel/mini/campo/lista/hoja`; letra 15/17/22/34.
+- Bloque `v0.4.0` al final de `main.ts`: reflejo del vidrio (`--lx`/`--ly`), pestañas con gota y seguimiento del scroll, botón redondo `#prepareRound` que pulsa `#prepare` y sigue `progress.value` con un anillo, brillo sobre la foto cuando `#results` se muestra, hoja de contactos con View Transitions (`view-transition-name: foto` solo durante la transición). En `render()` se añadió `fitTools.hidden`.
+- Probado en el navegador del Mac a 375 × 812 y 1280 × 800, claro y oscuro: pestañas, contactos, preparar, hoja de cámaras. `npm test`, `typecheck` y `build` en verde. Sin probar en iPhone real ni con lector de pantalla.
+- No desplegada.
