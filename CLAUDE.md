@@ -104,3 +104,6 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 ### 0.4.1 · Lienzo a la medida de Instagram (2026-12-05)
 - Medido en @ads_stills: Instagram guarda las verticales a 0,8066 (2160×2678). Con 2160×2700 recortaba unos 22 px de arriba y abajo y el blanco quedaba más fino que en los lados. Las fotos de la app anterior (≈1612×2000) ya tenían esa proporción.
 - `OUTPUT_HEIGHT` = 2678; vista previa 1080×1339, miniaturas 120×149, `aspect-ratio: 2160 / 2678`. Margen igual (2 % del ancho = 43 px en los cuatro lados); la vertical queda en 4:5 casi exacto y la horizontal sigue a 5:4.
+
+### 0.4.2 · Simulación de película (2026-12-05)
+- Selector «Simulación de película» en Datos de la publicación (tras «Mis cámaras») con las 13 de la Fujifilm X half según su manual (`FILM_SIMULATIONS` en `caption.ts`). En la descripción va `🎞️ <simulación>` debajo de `📷`. Sin etiquetas nuevas. Cada publicación nueva empieza «Sin simulación»; los borradores antiguos sin el campo cargan vacío.

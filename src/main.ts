@@ -2,7 +2,7 @@ import './style.css';
 import { Autosave } from './autosave';
 import { createCameraPanel } from './camera-panel';
 import { suggestedTags } from './cameras';
-import { CaptionEditor, MONTHS, buildCaption, type CaptionData } from './caption';
+import { CaptionEditor, FILM_SIMULATIONS, MONTHS, buildCaption, type CaptionData } from './caption';
 import { compararLineas, lineasNuevas } from './compare';
 import { MAX_PHOTOS, admit, moveSelected, removeSelected, type Carousel } from './carousel';
 import { develop, elapsed, markFresh } from './develop';
@@ -31,6 +31,7 @@ const view = byId<HTMLCanvasElement>('view');
 const marginInput = input('margin');
 const positionInput = input('position');
 const monthSelect = byId<HTMLSelectElement>('month');
+const filmSelect = byId<HTMLSelectElement>('film');
 const captionArea = byId<HTMLTextAreaElement>('caption');
 
 let carousel: Carousel<Photo> = { items: [], selected: 0 };
@@ -351,6 +352,10 @@ monthSelect.replaceChildren(
   new Option('Sin mes', '0'),
   ...MONTHS.map((name, i) => new Option(name, String(i + 1))),
 );
+filmSelect.replaceChildren(
+  new Option('Sin simulación', ''),
+  ...FILM_SIMULATIONS.map((name) => new Option(name, name)),
+);
 
 const cameraPanel = createCameraPanel(() => dataChanged());
 
@@ -359,7 +364,7 @@ function emptyFields(): CaptionData {
   const now = new Date();
   return {
     phrase: '', city: '', country: 'España', month: now.getMonth() + 1, year: String(now.getFullYear()),
-    ...cameraPanel.initial(), placeTag: '', extraTags: '',
+    ...cameraPanel.initial(), film: '', placeTag: '', extraTags: '',
   };
 }
 
@@ -369,6 +374,9 @@ function writeFields(data: CaptionData): void {
   for (const id of TEXT_FIELDS) input(id).value = data[id];
   monthSelect.value = String(data.month);
   cameraPanel.write(data);
+  // Una simulación que ya no está en la lista se conserva como opción.
+  if (data.film && ![...filmSelect.options].some((o) => o.value === data.film)) filmSelect.add(new Option(data.film, data.film));
+  filmSelect.value = data.film;
 }
 writeFields(emptyFields());
 
@@ -379,6 +387,7 @@ const readData = (): CaptionData => ({
   month: Number(monthSelect.value),
   year: input('year').value,
   ...cameraPanel.read(),
+  film: filmSelect.value,
   placeTag: input('placeTag').value,
   extraTags: input('extraTags').value,
 });
@@ -404,6 +413,7 @@ for (const id of TEXT_FIELDS) {
   input(id).addEventListener('input', dataChanged);
 }
 monthSelect.addEventListener('change', dataChanged);
+filmSelect.addEventListener('change', dataChanged);
 captionArea.oninput = () => {
   editor.edit(captionArea.value);
   byId('copyStatus').textContent = '';
@@ -478,7 +488,7 @@ async function restoreDraft(): Promise<number> {
   };
   const { fields } = draft.state;
   // Los borradores antiguos no guardaban las etiquetas de la cámara.
-  writeFields({ ...fields, cameraTags: fields.cameraTags ?? suggestedTags(fields.camera) });
+  writeFields({ ...fields, cameraTags: fields.cameraTags ?? suggestedTags(fields.camera), film: fields.film ?? '' });
   editor.restore(buildCaption(readData()), draft.state.caption);
   if (photos.length) byId('loadStatus').textContent = countText();
   return lost;
@@ -570,7 +580,7 @@ savePanel.invalidate = () => {
 let vistaAnterior = '';
 /** Verdadero mientras se atiende un cambio de los datos (no del texto retocado). */
 let cambioDeDatos = false;
-const CAMPOS_DE_DATOS = new Set<string>([...TEXT_FIELDS, 'month', 'cameraSelect', 'camera']);
+const CAMPOS_DE_DATOS = new Set<string>([...TEXT_FIELDS, 'month', 'cameraSelect', 'camera', 'film']);
 const marcarCambioDeDatos = (event: Event) => {
   if (!CAMPOS_DE_DATOS.has((event.target as HTMLElement).id)) return;
   cambioDeDatos = true;

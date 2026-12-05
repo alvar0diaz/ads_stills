@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CaptionEditor, buildCaption, buildTags, slug, type CaptionData } from '../src/caption';
 
 const data = (extra: Partial<CaptionData> = {}): CaptionData => ({
-  phrase: '', city: '', country: 'España', month: 0, year: '2026', camera: '', cameraTags: '', placeTag: '', extraTags: '', ...extra,
+  phrase: '', city: '', country: 'España', month: 0, year: '2026', camera: '', cameraTags: '', film: '', placeTag: '', extraTags: '', ...extra,
 });
 
 describe('etiquetas', () => {
@@ -33,6 +33,10 @@ describe('descripción', () => {
     expect(buildCaption(d)).toBe(
       'Si miras hacia arriba…\n\n📍 Salamanca, España\n📅 Marzo, 2026\n📷 Otra\n\n.\n.\n.\n\n#streetphotography #salamanca',
     );
+  });
+  it('pone la simulación de película debajo de la cámara', () => {
+    expect(buildCaption(data({ camera: 'Fujifilm X half', film: 'Classic Chrome' }))).toContain('📷 Fujifilm X half\n🎞️ Classic Chrome\n\n');
+    expect(buildCaption(data({ film: ' ' }))).not.toContain('🎞️');
   });
   it('omite las líneas sin dato', () => {
     expect(buildCaption(data())).toBe('.\n.\n.\n\n#streetphotography');

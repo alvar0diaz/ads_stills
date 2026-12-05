@@ -5,6 +5,12 @@ export const MONTHS = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ] as const;
 
+/** Simulaciones de película de la Fujifilm X half (manual X-HF1, «Film Simulations and Filters»). */
+export const FILM_SIMULATIONS = [
+  'Provia', 'Velvia', 'Astia', 'Classic Chrome', 'Reala Ace', 'Classic Neg.',
+  'Nostalgic Neg.', 'Eterna', 'Acros', 'Acros + Ye', 'Acros + R', 'Acros + G', 'Sepia',
+] as const;
+
 export interface CaptionData {
   phrase: string;
   city: string;
@@ -15,6 +21,8 @@ export interface CaptionData {
   camera: string;
   /** Etiquetas de la cámara elegida. */
   cameraTags: string;
+  /** Simulación de película; vacía = sin línea. */
+  film: string;
   placeTag: string;
   extraTags: string;
 }
@@ -45,6 +53,7 @@ export function buildCaption(data: CaptionData): string {
   const city = data.city.trim();
   const country = data.country.trim();
   const camera = data.camera.trim();
+  const film = data.film.trim();
   const year = data.year.trim();
   const month = MONTHS[data.month - 1];
 
@@ -52,6 +61,7 @@ export function buildCaption(data: CaptionData): string {
     city && `📍 ${[city, country].filter(Boolean).join(', ')}`,
     month && year && `📅 ${month}, ${year}`,
     camera && `📷 ${camera}`,
+    film && `🎞️ ${film}`,
   ]
     .filter(Boolean)
     .join('\n');
