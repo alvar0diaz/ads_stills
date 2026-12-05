@@ -108,10 +108,13 @@ button:disabled { opacity: .4; cursor: default; }
 .redondo svg { width: 21px; height: 21px; grid-area: 1 / 1; }
 .redondo.vidrio { color: var(--g-tinta); background: var(--g-fondo); }
 
-:focus-visible, .pick:focus-within, .fila:has(> select:focus-visible) {
+/* Anillo de foco solo para quien usa el teclado en botones y enlaces. Los campos
+   y las listas no lo llevan: al tocarlos se sombrea la fila, como en Ajustes. */
+:focus { outline: none; }
+:focus-visible:not(input, select, textarea) {
   outline: 3px solid color-mix(in srgb, var(--acento) 60%, transparent); outline-offset: 2px;
 }
-.lista :focus-visible, .lista .pick:focus-within { outline-offset: -3px; }
+.lista :focus-visible { outline-offset: -3px; }
 
 /* Tema: el sol y la luna se cruzan al girar. */
 #themeSwitch svg { transition: opacity var(--medio), transform .45s var(--llegar); }
@@ -363,10 +366,9 @@ input[type="radio"] { width: 22px; height: 22px; flex: none; margin: 0; accent-c
 @media (pointer: coarse) { .lupa-hint { display: block; } }
 
 /* ---------- Ideas que dicen qué ha cambiado (de la 0.3.0) ---------- */
-/* La foto nueva entra desde la derecha y queda marcada con filo discontinuo. */
+/* La foto nueva entra desde la derecha. */
 .strip button.entra { animation: entra var(--medio) var(--salida) both; }
 @keyframes entra { from { transform: translateX(14px); opacity: 0; } }
-.strip button.recien:not([aria-pressed="true"]) { outline: 2px dashed var(--acento-texto); outline-offset: 2px; }
 
 /* Lupa: una lente de vidrio. */
 .lupa {

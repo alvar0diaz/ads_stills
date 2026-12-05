@@ -108,3 +108,6 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 ### 0.4.2 · Simulación de película (2026-12-05)
 - Selector «Simulación de película» en Datos de la publicación (tras «Mis cámaras») con las 13 de la Fujifilm X half según su manual (`FILM_SIMULATIONS` en `caption.ts`). En la descripción va `🎞️ <simulación>` debajo de `📷`. Sin etiquetas nuevas. Cada publicación nueva empieza «Sin simulación»; los borradores antiguos sin el campo cargan vacío.
 - 0.4.3: la línea 🎞️ va sangrada con dos U+2800 (`FILM_INDENT`), porque Instagram quita los espacios normales al principio de línea.
+
+### 0.4.4 · Sin recuadros de foco en los campos (2026-12-05)
+- El usuario veía un recuadro azul al tocar listas y campos («parece de pruebas»). Ahora `:focus { outline: none }` y el anillo solo en `:focus-visible:not(input, select, textarea)` (botones y enlaces con teclado). Los campos solo sombrean la fila (`.fila:focus-within`). Fuera también el filo discontinuo de las fotos recién añadidas (`.recien`); la animación de entrada se queda. No volver a poner contornos en campos.
