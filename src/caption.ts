@@ -11,6 +11,8 @@ export const FILM_SIMULATIONS = [
   'Nostalgic Neg.', 'Eterna', 'Acros', 'Acros + Ye', 'Acros + R', 'Acros + G', 'Sepia',
 ] as const;
 
+export const FILM_INDENT = '⠀⠀⠀';
+
 export interface CaptionData {
   phrase: string;
   city: string;
@@ -61,7 +63,9 @@ export function buildCaption(data: CaptionData): string {
     city && `📍 ${[city, country].filter(Boolean).join(', ')}`,
     month && year && `📅 ${month}, ${year}`,
     camera && `📷 ${camera}`,
-    film && `🎞️ ${film}`,
+    // Sangrada bajo la cámara. Instagram borra los espacios normales al principio
+    // de línea; los «en blanco» de braille (U+2800) se conservan.
+    film && `${FILM_INDENT}🎞️ ${film}`,
   ]
     .filter(Boolean)
     .join('\n');

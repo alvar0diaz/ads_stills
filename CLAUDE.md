@@ -107,3 +107,4 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 
 ### 0.4.2 · Simulación de película (2026-12-05)
 - Selector «Simulación de película» en Datos de la publicación (tras «Mis cámaras») con las 13 de la Fujifilm X half según su manual (`FILM_SIMULATIONS` en `caption.ts`). En la descripción va `🎞️ <simulación>` debajo de `📷`. Sin etiquetas nuevas. Cada publicación nueva empieza «Sin simulación»; los borradores antiguos sin el campo cargan vacío.
+- 0.4.3: la línea 🎞️ va sangrada con dos U+2800 (`FILM_INDENT`), porque Instagram quita los espacios normales al principio de línea.
