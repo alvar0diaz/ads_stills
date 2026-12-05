@@ -21,6 +21,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
+<div class="ambiente" aria-hidden="true"><canvas width="36" height="45"></canvas><canvas width="36" height="45"></canvas></div>
 <main inert>
   <div id="updateBox" class="update vidrio" role="status" hidden>
     <p id="updateText">Hay una versión nueva. Tu borrador se conserva.</p>
@@ -48,7 +49,10 @@
   <div class="columns">
   <section class="stage" id="gVista" aria-label="Vista previa y orden">
     <div class="visor">
+      <canvas class="copia" width="270" height="335" aria-hidden="true"></canvas>
+      <canvas class="copia" width="270" height="335" aria-hidden="true"></canvas>
       <canvas id="view" width="1080" height="1339" tabindex="0" role="img" aria-label="Vista previa de la foto con marco. Las flechas cambian el encuadre."></canvas>
+      <span class="reflejo" aria-hidden="true"></span>
       <p id="counter" class="counter vidrio" hidden></p>
     </div>
     <div class="tira-fila">
@@ -65,6 +69,9 @@
     </div>
   </section>
 
+  <div class="hoja" id="hoja">
+  <div class="asa-zona" id="asaZona"><button type="button" id="asa" class="asa" aria-expanded="false" aria-controls="hojaDentro" aria-label="Mostrar todos los ajustes"></button></div>
+  <div class="hoja-dentro" id="hojaDentro">
   <section class="grupo" id="gFotos" aria-labelledby="hPhotos">
     <h2 id="hPhotos">Fotos</h2>
     <div class="lista">
@@ -119,7 +126,9 @@
       <button type="button" id="manageCameras" class="fila accion">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.2"/></svg>
         <span>Mis cámaras</span></button>
-      <label class="fila"><span>Simulación de película</span><select id="film"></select></label>
+      <div class="fila columna peliculas-fila"><span id="hFilm">Simulación de película</span>
+        <div id="filmChips" class="peliculas" role="radiogroup" aria-labelledby="hFilm"></div>
+        <select id="film" hidden aria-labelledby="hFilm"></select></div>
       <label class="fila"><span>Etiqueta del lugar</span><input id="placeTag" type="text" autocapitalize="none" placeholder="Se genera con la ciudad"></label>
       <label class="fila"><span>Otras etiquetas</span><input id="extraTags" type="text" autocapitalize="none" placeholder="summer"></label>
     </div>
@@ -160,6 +169,9 @@
     </div>
   </section>
 
+
+  <footer class="nota"><span id="version"></span> <span id="offline"></span></footer>
+  </div>
   <nav class="barra" id="tabBar" aria-label="Ir a">
     <div class="pestanas vidrio">
       <span class="gota" aria-hidden="true"></span>
@@ -176,8 +188,7 @@
       <svg class="icono hecho" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
     </button>
   </nav>
-
-  <footer class="nota"><span id="version"></span> <span id="offline"></span></footer>
+  </div>
   </div>
 </main>
 <dialog id="cameraDialog" aria-labelledby="hCameras">

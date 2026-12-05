@@ -470,3 +470,144 @@ input[type="radio"] { width: 22px; height: 22px; flex: none; margin: 0; accent-c
   #prepare.pulso, .preparar.pulso { animation: none; outline: 3px solid var(--acento); outline-offset: 3px; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 }
+
+/* =====================================================================
+   v0.5.0 · «Luz ambiente» (propuestas/fase8-niveles.html, alternativa A)
+   La foto elegida, desenfocada, tiñe el fondo; las siguientes asoman detrás
+   como copias en papel; los ajustes van en una hoja de vidrio.
+   ===================================================================== */
+:root {
+  --velo: rgb(242 242 247 / .5);
+  --hoja-fondo: rgb(246 246 250 / .6);
+  --tarjeta-vidrio: rgb(255 255 255 / .66);
+  --copia-luz: .86;
+  --hoja-baja: clamp(250px, 38dvh, 330px);
+}
+:root[data-theme="dark"] {
+  --velo: rgb(0 0 0 / .4);
+  --hoja-fondo: rgb(30 30 33 / .58);
+  --tarjeta-vidrio: rgb(255 255 255 / .075);
+  --copia-luz: .55;
+}
+body { background: transparent; }
+
+.ambiente { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--fondo); pointer-events: none; }
+.ambiente canvas {
+  position: absolute; inset: -15%; width: 130%; height: 130%;
+  filter: blur(46px) saturate(1.6); opacity: 0; transition: opacity 1.1s ease;
+}
+.ambiente canvas.encendida { opacity: 1; }
+.ambiente::after { content: ""; position: absolute; inset: 0; background: var(--velo); }
+
+/* --- La foto y sus copias --- */
+.visor {
+  margin-bottom: 22px; isolation: isolate;
+  transform: perspective(1400px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .4s var(--salida);
+}
+#view { position: relative; z-index: 2; touch-action: none; box-shadow: 0 30px 50px -24px rgb(0 0 0 / .6), 0 2px 6px rgb(0 0 0 / .18); }
+.copia {
+  position: absolute; left: 0; top: 0; width: 100%; height: auto; z-index: 1; border-radius: var(--r-papel); pointer-events: none;
+  transform-origin: 50% 85%; box-shadow: 0 20px 34px -20px rgb(0 0 0 / .6);
+  transform: translateY(14px) scale(.93) rotate(4deg); filter: brightness(var(--copia-luz));
+}
+.copia + .copia { z-index: 0; transform: translateY(24px) scale(.87) rotate(-3deg); filter: brightness(calc(var(--copia-luz) * .82)); }
+.vuelo { position: absolute; left: 0; top: 0; z-index: 3; height: auto; border-radius: var(--r-papel); pointer-events: none; box-shadow: 0 30px 50px -24px rgb(0 0 0 / .6); }
+.reflejo {
+  position: absolute; inset: 0 0 auto; z-index: 3; aspect-ratio: 2160 / 2678; border-radius: var(--r-papel); pointer-events: none;
+  background: radial-gradient(circle at var(--bx, 30%) var(--by, 20%), rgb(255 255 255 / .5), transparent 55%);
+  mix-blend-mode: soft-light; opacity: 0; transition: opacity .4s;
+}
+.visor.inclinado .reflejo { opacity: 1; }
+.counter { z-index: 4; }
+.lupa { z-index: 5; }
+.destello {
+  position: absolute; inset: 0 0 auto; z-index: 4; aspect-ratio: 2160 / 2678; background: #fff; border-radius: var(--r-papel);
+  pointer-events: none; animation: destello .75s ease-out both;
+}
+@keyframes destello { 0% { opacity: 0; } 12% { opacity: .95; } 100% { opacity: 0; } }
+/* El brillo final ya no recorta las copias: se mueve el degradado, no la capa. */
+.visor.brillo { overflow: visible; }
+.visor.brillo::before {
+  z-index: 4; inset: 0 0 auto; aspect-ratio: 2160 / 2678; transform: none;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / .7) 50%, transparent 60%) no-repeat;
+  background-size: 300% 100%; animation: brillo-papel .9s ease-out both;
+}
+@keyframes brillo-papel { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* --- La hoja de vidrio --- */
+.hoja {
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden; z-index: 20;
+  border-radius: 32px; background: var(--hoja-fondo);
+  -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: inset 0 .75px 0 var(--g-alto), inset 0 0 0 .5px var(--g-filo), 0 -12px 40px -22px rgb(0 0 0 / .55);
+}
+.hoja .lista { background: var(--tarjeta-vidrio); }
+.hoja-dentro {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  display: flex; flex-direction: column; gap: 28px; padding: 2px 14px 18px;
+}
+.hoja-dentro::-webkit-scrollbar { display: none; }
+.asa-zona { flex: none; height: 26px; display: grid; place-items: center; touch-action: none; cursor: grab; }
+.asa { width: 72px; height: 26px; min-height: 0; padding: 0; background: none; border-radius: 13px; }
+.asa::before { content: ""; display: block; margin: auto; width: 38px; height: 5px; border-radius: 3px; background: var(--tinta-2); opacity: .55; transition: opacity .2s, width .3s var(--llegar); }
+.asa:hover::before { opacity: .85; }
+.hoja .barra { position: static; margin: 0 8px 8px; flex: none; }
+
+/* --- Simulación de película: fichas con su color --- */
+.peliculas-fila { padding-right: 0; }
+.peliculas {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 0 4px -16px; padding: 4px 16px 6px;
+  scroll-snap-type: x proximity;
+}
+.peliculas::-webkit-scrollbar { display: none; }
+.pelicula {
+  flex: none; scroll-snap-align: center; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px 0 10px;
+  border-radius: 18px; background: var(--relleno); color: var(--tinta); font-weight: 500; font-size: var(--t-nota);
+  transition: background-color .3s, color .3s, transform .35s cubic-bezier(.34, 1.4, .5, 1);
+}
+.pelicula:first-child { padding-left: 14px; }
+.pelicula i { width: 14px; height: 14px; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); }
+.pelicula[aria-checked="true"] { background: var(--tinta); color: var(--fondo); transform: scale(1.04); }
+
+/* ---------- Teléfono: foto arriba y hoja que sube ---------- */
+@media (max-width: 699.98px), (max-height: 499.98px) {
+  main { height: 100dvh; overflow: hidden; gap: 0; padding-bottom: 0; }
+  .columns { display: block; }
+  .stage {
+    position: fixed; z-index: 1; left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right));
+    top: calc(max(12px, env(safe-area-inset-top)) + var(--cap-h, 70px) + 12px);
+    bottom: calc(var(--hoja-baja) + 16px + env(safe-area-inset-bottom) * .5);
+    container-type: size; justify-content: center; gap: 10px;
+    transition: transform .55s var(--apple), opacity .55s;
+  }
+  .visor { width: min(100cqw, calc((100cqh - 110px) * .8065)); }
+  .stage:has(.strip[hidden]) .visor { width: min(100cqw, calc((100cqh - 30px) * .8065)); }
+  .post-text { display: none !important; }
+  .hoja {
+    position: fixed; left: 8px; right: 8px; bottom: calc(6px + env(safe-area-inset-bottom) * .5);
+    height: var(--hoja-baja); transition: height .55s var(--apple);
+  }
+  .hoja-alta .hoja { height: calc(100dvh - max(12px, env(safe-area-inset-top)) - var(--cap-h, 70px) - 18px); }
+  .hoja-alta .stage { transform: scale(.92); opacity: .35; }
+}
+
+/* ---------- iPad y Mac: la hoja es la columna derecha ---------- */
+@media (min-width: 700px) and (min-height: 500px) {
+  main { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; gap: 14px; }
+  .cap { position: static; margin: 0; padding: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  .columns { flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) clamp(340px, 40%, 440px); }
+  .columns > .stage {
+    grid-column: 1; grid-row: 1; position: relative; top: auto; height: 100%; min-height: 0;
+    container-type: size; justify-content: center;
+  }
+  .stage { --visor: min(100cqw, max(200px, calc((100cqh - 210px) * .8065))); }
+  .columns > .hoja { grid-column: 2; grid-row: 1; height: 100%; }
+  .asa-zona { display: none; }
+  .hoja-dentro { padding-top: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambiente canvas, .visor, .hoja, .stage, .reflejo, .pelicula { transition: none; }
+  .destello { animation: none; display: none; }
+}

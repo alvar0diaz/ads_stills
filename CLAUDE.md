@@ -111,3 +111,14 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 
 ### 0.4.4 · Sin recuadros de foco en los campos (2026-12-05)
 - El usuario veía un recuadro azul al tocar listas y campos («parece de pruebas»). Ahora `:focus { outline: none }` y el anillo solo en `:focus-visible:not(input, select, textarea)` (botones y enlaces con teclado). Los campos solo sombrean la fila (`.fila:focus-within`). Fuera también el filo discontinuo de las fotos recién añadidas (`.recien`); la animación de entrada se queda. No volver a poner contornos en campos.
+
+### Fase 8 · Subir de nivel (propuestas, 2026-12-05)
+- El usuario ve la 0.4.x correcta pero simple: quiere que se note mucho trabajo de interfaz y animación sin perder sencillez.
+- `propuestas/fase8-niveles.html` (abrir con `npm run dev`). Usa fotos del usuario en `propuestas/fotos/` (fuera de git). A «Luz ambiente» (fondo con la foto desenfocada, copias apiladas que se pasan con el dedo, hoja de vidrio con detenciones), B «Carrete» (tira de película, contador que rueda, cajas de simulación), C «Así se verá» (editar sobre la publicación). Recomendada: A con las cajas de B. El usuario eligió **la A sola**.
+
+### Fase 9 · Aplicar «Luz ambiente» (hecha, 2026-12-05, versión 0.5.0)
+- Bloques `v0.5.0` al final de `main.ts` y `style.css`. No toca cálculos: `render()` ahora llama a `renderBase()` entre `ganchos.antesDePintar` y `ganchos.trasPintar`; `writeFields()` avisa con `ganchos.trasCampos`.
+- Fondo: `.ambiente` (dos lienzos de 36×45 con la miniatura de la foto elegida, desenfocados por CSS, se cruzan al cambiar) bajo un velo (`--velo`). `body` es transparente.
+- Visor: dos `.copia` detrás de `#view` con las fotos siguientes; al cambiar de foto, una captura (`.vuelo`) sale volando y `#view` avanza desde atrás. Pasar con el dedo en `#view` (umbral 60 px), salvo si la foto se encuadra en horizontal: entonces el arrastre sigue moviendo el encuadre. Con ratón, inclinación y `.reflejo`. Al preparar, `.destello`.
+- Hoja `#hoja` con `#hojaDentro` (todos los grupos y el pie) y la barra de pestañas. En teléfono es fija abajo, baja (`--hoja-baja`) o alta (`body.hoja-alta`), con asa que se arrastra; se abre al desplazar, al escribir o al tocar una pestaña, y se baja al tocar la foto. En iPad y Mac es la columna derecha. La página ya no se desplaza: lo hace `#hojaDentro` (las pestañas lo escuchan).
+- Película: fichas `#filmChips` (radio) que mueven el `<select id="film">` oculto.

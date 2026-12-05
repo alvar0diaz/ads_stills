@@ -10,7 +10,7 @@ import { advanceFilm, calm, measure, pilotLamp, setCounter, slideFrom } from './
 import { DraftStore, type DraftState } from './draft';
 import { createDropZone } from './dropzone';
 import {
-  MARGIN_MAX, MARGIN_MIN, MARGIN_STEP, canReframe, clampMargin, dragPosition, drawFrame,
+  MARGIN_MAX, MARGIN_MIN, MARGIN_STEP, canReframe, clampMargin, dragPosition, drawFrame, geometry,
   type FrameOptions,
 } from './frame';
 import { decode, fromDraftImage, loadPhoto, openError, toDraftImage, type Photo } from './images';
@@ -37,6 +37,8 @@ const captionArea = byId<HTMLTextAreaElement>('caption');
 let carousel: Carousel<Photo> = { items: [], selected: 0 };
 /** Única foto descodificada a tamaño de trabajo: la que se está viendo. */
 let shown: { id: string; image: HTMLImageElement } | null = null;
+/** v0.5.0: avisos para la capa «Luz ambiente», que vive al final del archivo. */
+const ganchos = { antesDePintar: [] as (() => void)[], trasPintar: [] as (() => void)[], trasCampos: [] as (() => void)[] };
 
 const current = () => carousel.items[carousel.selected];
 const margin = () => clampMargin(Number(marginInput.value));
@@ -154,6 +156,12 @@ function renderReframe(): void {
 }
 
 function render(): void {
+  for (const gancho of ganchos.antesDePintar) gancho();
+  renderBase();
+  for (const gancho of ganchos.trasPintar) gancho();
+}
+
+function renderBase(): void {
   const photo = current();
   byId('marginOut').textContent = `${String(margin()).replace('.', ',')} % del ancho`;
   byId('tools').hidden = !photo;
@@ -377,6 +385,7 @@ function writeFields(data: CaptionData): void {
   // Una simulación que ya no está en la lista se conserva como opción.
   if (data.film && ![...filmSelect.options].some((o) => o.value === data.film)) filmSelect.add(new Option(data.film, data.film));
   filmSelect.value = data.film;
+  for (const gancho of ganchos.trasCampos) gancho();
 }
 writeFields(emptyFields());
 
@@ -509,6 +518,7 @@ byId('newPost').onclick = async () => {
   canSave = true;
   await autosave.flush();
   window.scrollTo({ top: 0 });
+  byId('hojaDentro').scrollTo({ top: 0 });
 };
 
 document.addEventListener('visibilitychange', () => {
@@ -912,8 +922,10 @@ for (const pestana of pestanas) {
     marcarPestana(pestana);
     pestanaFijaHasta = performance.now() + 900;
     const comportamiento: ScrollBehavior = calm() ? 'auto' : 'smooth';
+    // v0.5.0: los grupos están en la hoja; «Fotos» lleva a su principio.
     const grupo = byId(pestana.dataset.grupo!);
-    if (grupo.classList.contains('stage')) window.scrollTo({ top: 0, behavior: comportamiento });
+    abrirHoja(true);
+    if (grupo.classList.contains('stage')) byId('hojaDentro').scrollTo({ top: 0, behavior: comportamiento });
     else grupo.scrollIntoView({ block: 'start', behavior: comportamiento });
   };
 }
@@ -922,13 +934,13 @@ const anchoGrande = window.matchMedia('(min-width: 700px) and (min-height: 500px
 /** La pestaña sigue a lo que se está viendo al desplazarse. */
 function pestanaPorScroll(): void {
   if (performance.now() < pestanaFijaHasta) return;
-  const umbral = (anchoGrande.matches ? cap.offsetHeight : 0) + 140;
+  const umbral = byId('hojaDentro').getBoundingClientRect().top + 90;
   const llegado = (id: string) => byId(id).getBoundingClientRect().top <= umbral;
   const id = llegado('gTexto') ? 'gTexto' : llegado('gMarco') ? 'gMarco' : 'gVista';
   marcarPestana(pestanas.find((p) => p.dataset.grupo === id)!);
 }
 let scrollPendiente = false;
-window.addEventListener(
+byId('hojaDentro').addEventListener(
   'scroll',
   () => {
     if (scrollPendiente) return;
@@ -977,6 +989,7 @@ function seguirProgreso(): void {
 
 redondo.onclick = () => {
   if (resultados.hidden) prepareButton.click();
+  abrirHoja(true);
   byId('gGuardar').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
 };
 // Vale para los dos botones: el anillo sigue al progreso se pulse el que se pulse.
@@ -1054,5 +1067,321 @@ new MutationObserver(() => {
   copiarEstado();
 }).observe(strip, { childList: true, attributes: true, attributeFilter: ['hidden'] });
 /* ===== fin v0.4.0 ===== */
+
+/* ===== v0.5.0: «Luz ambiente» (propuestas/fase8-niveles.html, alternativa A) =====
+   La foto tiñe el fondo, las fotos se apilan como copias en papel y se pasan con el
+   dedo, y los ajustes viven en una hoja de vidrio. No toca ningún cálculo: escucha
+   los ganchos de render() y writeFields() y envuelve los gestos de la foto. */
+
+/* --- La hoja: baja o alta en el teléfono; en iPad y Mac es la columna derecha --- */
+const hoja = byId('hoja');
+const hojaDentro = byId('hojaDentro');
+const asa = byId<HTMLButtonElement>('asa');
+const hojaAlta = () => document.body.classList.contains('hoja-alta');
+
+function abrirHoja(alta: boolean): void {
+  if (anchoGrande.matches || hojaAlta() === alta) return;
+  document.body.classList.toggle('hoja-alta', alta);
+  asa.setAttribute('aria-expanded', String(alta));
+  asa.setAttribute('aria-label', alta ? 'Ver la foto' : 'Mostrar todos los ajustes');
+}
+
+let arrastreHoja: { id: number; y: number; alto: number; t: number; movio: boolean } | null = null;
+const asaZona = byId('asaZona');
+asaZona.addEventListener('pointerdown', (event) => {
+  if (anchoGrande.matches) return;
+  arrastreHoja = { id: event.pointerId, y: event.clientY, alto: hoja.offsetHeight, t: performance.now(), movio: false };
+});
+asaZona.addEventListener('pointermove', (event) => {
+  if (!arrastreHoja || event.pointerId !== arrastreHoja.id) return;
+  const dy = event.clientY - arrastreHoja.y;
+  if (!arrastreHoja.movio && Math.abs(dy) < 5) return;
+  if (!arrastreHoja.movio) asaZona.setPointerCapture(event.pointerId);
+  arrastreHoja.movio = true;
+  hoja.style.transition = 'none';
+  hoja.style.height = `${Math.max(160, Math.min(innerHeight - 60, arrastreHoja.alto - dy))}px`;
+});
+const soltarHoja = (event: PointerEvent) => {
+  if (!arrastreHoja || event.pointerId !== arrastreHoja.id) return;
+  const { movio, y, alto, t } = arrastreHoja;
+  arrastreHoja = null;
+  if (!movio) return; // fue un toque: lo atiende el clic del asa
+  const dy = event.clientY - y;
+  const velocidad = dy / Math.max(1, performance.now() - t); // px/ms, positivo hacia abajo
+  const destino = Math.abs(velocidad) > 0.5 ? velocidad < 0 : alto - dy > innerHeight * 0.55;
+  hoja.style.transition = '';
+  hoja.style.removeProperty('height');
+  if (destino === hojaAlta()) return;
+  abrirHoja(destino);
+  asa.dataset.ignorar = '1';
+};
+asaZona.addEventListener('pointerup', soltarHoja);
+asaZona.addEventListener('pointercancel', soltarHoja);
+// El clic llega a la zona (con el puntero capturado, no siempre al botón).
+asaZona.addEventListener('click', () => {
+  if (asa.dataset.ignorar) {
+    delete asa.dataset.ignorar;
+    return;
+  }
+  abrirHoja(!hojaAlta());
+});
+// Desplazar o escribir dentro de la hoja baja la abre del todo.
+hojaDentro.addEventListener('scroll', () => {
+  if (hojaDentro.scrollTop > 8) abrirHoja(true);
+}, { passive: true });
+hoja.addEventListener('focusin', (event) => {
+  if ((event.target as Element).matches('input, select, textarea')) abrirHoja(true);
+});
+// Tocar la foto con la hoja alta la vuelve a bajar.
+escenario.addEventListener('click', () => abrirHoja(false));
+anchoGrande.addEventListener('change', () => {
+  document.body.classList.remove('hoja-alta');
+  asa.setAttribute('aria-expanded', 'false');
+});
+
+/* --- Luz ambiente: la foto elegida, desenfocada, es el fondo de toda la app --- */
+const luces = [...document.querySelectorAll<HTMLCanvasElement>('.ambiente canvas')];
+let luz = 0;
+let luzDe: string | null | undefined;
+
+function pintarAmbiente(): void {
+  const photo = current();
+  const id = photo?.id ?? null;
+  if (id === luzDe) return;
+  luzDe = id;
+  luz ^= 1;
+  const lienzo = luces[luz]!;
+  if (photo) {
+    const contexto = lienzo.getContext('2d')!;
+    const escala = Math.max(lienzo.width / photo.thumb.width, lienzo.height / photo.thumb.height);
+    const ancho = photo.thumb.width * escala;
+    const alto = photo.thumb.height * escala;
+    contexto.drawImage(photo.thumb, (lienzo.width - ancho) / 2, (lienzo.height - alto) / 2, ancho, alto);
+  }
+  lienzo.classList.toggle('encendida', !!photo);
+  luces[luz ^ 1]!.classList.remove('encendida');
+}
+
+/* --- Copias apiladas: las siguientes fotos asoman detrás de la grande --- */
+const copias = [...visor.querySelectorAll<HTMLCanvasElement>('.copia')];
+function pintarCopias(): void {
+  const total = carousel.items.length;
+  copias.forEach((copia, k) => {
+    const photo = total > k + 1 ? carousel.items[(carousel.selected + k + 1) % total] : undefined;
+    copia.hidden = !photo;
+    if (photo) drawFrame(copia, photo.thumb, optionsFor(photo));
+  });
+}
+
+/* --- Al cambiar de foto, la de delante sale volando y la siguiente avanza --- */
+const APPLE = 'cubic-bezier(.32, .72, 0, 1)';
+let ultima: { id: string; index: number } | null = null;
+let vuelo: { lienzo: HTMLCanvasElement; desde: string } | null = null;
+let direccionGesto: number | null = null;
+
+ganchos.antesDePintar.push(() => {
+  if (!ultima || current()?.id === ultima.id || calm() || escenario.classList.contains('contactos')) return;
+  const lienzo = document.createElement('canvas');
+  lienzo.width = view.width;
+  lienzo.height = view.height;
+  lienzo.getContext('2d')!.drawImage(view, 0, 0);
+  lienzo.className = 'vuelo';
+  lienzo.setAttribute('aria-hidden', 'true');
+  vuelo = { lienzo, desde: view.style.transform || 'none' };
+  view.style.transform = '';
+});
+
+ganchos.trasPintar.push(() => {
+  const photo = current();
+  pintarAmbiente();
+  pintarCopias();
+  if (vuelo && photo && ultima) {
+    const anterior = ultima;
+    const sigue = carousel.items.some((p) => p.id === anterior.id);
+    const sentido = direccionGesto ?? (!sigue ? 0 : carousel.selected > anterior.index ? 1 : -1);
+    const { lienzo, desde } = vuelo;
+    lienzo.style.width = `${view.offsetWidth}px`;
+    visor.append(lienzo);
+    const hasta = sentido
+      ? `translateX(${sentido * -125}%) rotate(${sentido * -16}deg)`
+      : 'translateY(40px) scale(.85)';
+    lienzo
+      .animate([{ transform: desde, opacity: 1 }, { transform: hasta, opacity: 0 }], { duration: 460, easing: 'cubic-bezier(.4, 0, .9, .6)', fill: 'forwards' })
+      .finished.finally(() => lienzo.remove());
+    view.animate(
+      [
+        { transform: 'translateY(14px) scale(.93) rotate(4deg)', filter: 'brightness(.6)' },
+        { transform: 'none', filter: 'brightness(1)' },
+      ],
+      { duration: 620, easing: APPLE },
+    );
+  }
+  vuelo = null;
+  direccionGesto = null;
+  ultima = photo ? { id: photo.id, index: carousel.selected } : null;
+});
+
+/* --- Pasar de foto con el dedo, salvo si ese gesto ya mueve el encuadre --- */
+function encuadraEnHorizontal(): boolean {
+  const photo = current();
+  if (!photo || !view.classList.contains('draggable')) return false;
+  const g = geometry(photo.thumb, view.clientWidth, optionsFor(photo));
+  return g.freeX >= g.freeY;
+}
+const bajaAntes = view.onpointerdown;
+const mueveAntes = view.onpointermove;
+const subeAntes = view.onpointerup;
+const cancelaAntes = view.onpointercancel;
+let gesto: { id: number; x: number; y: number; activo: boolean } | null = null;
+
+view.onpointerdown = (event) => {
+  gesto = carousel.items.length > 1 && event.button === 0 && !encuadraEnHorizontal()
+    ? { id: event.pointerId, x: event.clientX, y: event.clientY, activo: false }
+    : null;
+  bajaAntes?.call(view, event);
+};
+view.onpointermove = (event) => {
+  if (gesto && event.pointerId === gesto.id) {
+    const dx = event.clientX - gesto.x;
+    const dy = event.clientY - gesto.y;
+    if (!gesto.activo && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      gesto.activo = true;
+      cancelaAntes?.call(view, event); // corta la lupa y el arrastre del encuadre
+      view.setPointerCapture(event.pointerId);
+    }
+    if (gesto.activo) {
+      view.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
+      return;
+    }
+  }
+  mueveAntes?.call(view, event);
+};
+const soltarFoto = (base: typeof subeAntes) => (event: PointerEvent) => {
+  if (gesto?.activo && event.pointerId === gesto.id) {
+    const dx = event.clientX - gesto.x;
+    gesto = null;
+    const total = carousel.items.length;
+    if (Math.abs(dx) > 60 && total > 1) {
+      direccionGesto = dx < 0 ? 1 : -1;
+      selectPhoto((carousel.selected + direccionGesto + total) % total);
+      return;
+    }
+    const desde = view.style.transform;
+    view.style.transform = '';
+    if (!calm()) view.animate([{ transform: desde }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.34, 1.4, .5, 1)' });
+    return;
+  }
+  gesto = null;
+  base?.call(view, event);
+};
+view.onpointerup = soltarFoto(subeAntes);
+view.onpointercancel = soltarFoto(cancelaAntes);
+// Arrastrar no es tocar: que no baje la hoja.
+view.addEventListener('click', (event) => {
+  if (view.style.transform) event.stopPropagation();
+});
+
+/* --- Con el ratón, la copia se inclina y la luz resbala por el papel --- */
+visor.addEventListener('pointermove', (event) => {
+  if (event.pointerType !== 'mouse' || event.buttons || calm()) return;
+  const caja = view.getBoundingClientRect();
+  const x = (event.clientX - caja.left) / caja.width;
+  const y = (event.clientY - caja.top) / caja.height;
+  visor.style.setProperty('--ry', `${(x - 0.5) * 8}deg`);
+  visor.style.setProperty('--rx', `${(0.5 - y) * 6}deg`);
+  visor.style.setProperty('--bx', `${x * 100}%`);
+  visor.style.setProperty('--by', `${y * 100}%`);
+  visor.classList.add('inclinado');
+});
+visor.addEventListener('pointerleave', () => {
+  visor.classList.remove('inclinado');
+  visor.style.removeProperty('--rx');
+  visor.style.removeProperty('--ry');
+});
+
+/* --- Al preparar, cada foto hace un destello, como un flash --- */
+function destello(): void {
+  if (calm() || escenario.classList.contains('contactos')) return;
+  const luzFlash = document.createElement('span');
+  luzFlash.className = 'destello';
+  luzFlash.setAttribute('aria-hidden', 'true');
+  visor.append(luzFlash);
+  luzFlash.addEventListener('animationend', () => luzFlash.remove());
+}
+prepareButton.addEventListener('click', () => {
+  if (progreso.hidden) return;
+  const total = carousel.items.length;
+  let hechas = 0;
+  destello();
+  const mirar = () => {
+    const ahora = Math.floor(progreso.value * total + 0.001);
+    if (ahora > hechas && ahora < total) destello();
+    hechas = Math.max(hechas, ahora);
+    if (!progreso.hidden) requestAnimationFrame(mirar);
+  };
+  requestAnimationFrame(mirar);
+});
+
+/* --- Simulación de película: fichas con su color en vez de una lista --- */
+const COLOR_PELICULA: Record<string, string> = {
+  Provia: '#2f8a57', Velvia: '#b52e6b', Astia: '#6b6fc0', 'Classic Chrome': '#7c7166', 'Reala Ace': '#23888a',
+  'Classic Neg.': '#c8602b', 'Nostalgic Neg.': '#c79232', Eterna: '#2b5964', Acros: '#3a3a3c', 'Acros + Ye': '#b39a1f',
+  'Acros + R': '#9b2a24', 'Acros + G': '#3e6b33', Sepia: '#8a6741',
+};
+const fichas = byId('filmChips');
+function pintarPeliculas(): void {
+  const valores = [...filmSelect.options].map((opcion) => opcion.value);
+  if ([...fichas.children].map((b) => (b as HTMLElement).dataset.valor).join('|') !== valores.join('|')) {
+    fichas.replaceChildren(
+      ...valores.map((valor) => {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'pelicula';
+        boton.dataset.valor = valor;
+        boton.setAttribute('role', 'radio');
+        if (valor) {
+          const muestra = document.createElement('i');
+          muestra.style.setProperty('--c', COLOR_PELICULA[valor] ?? '#8e8e93');
+          boton.append(muestra);
+        }
+        boton.append(valor || 'Ninguna');
+        return boton;
+      }),
+    );
+  }
+  for (const boton of fichas.children as HTMLCollectionOf<HTMLElement>) {
+    const elegida = boton.dataset.valor === filmSelect.value;
+    boton.setAttribute('aria-checked', String(elegida));
+    boton.tabIndex = elegida ? 0 : -1;
+  }
+}
+function elegirPelicula(boton: HTMLElement, foco: boolean): void {
+  filmSelect.value = boton.dataset.valor ?? '';
+  filmSelect.dispatchEvent(new Event('input', { bubbles: true }));
+  filmSelect.dispatchEvent(new Event('change', { bubbles: true }));
+  pintarPeliculas();
+  if (foco) boton.focus({ preventScroll: true });
+  fichas.scrollTo({ left: boton.offsetLeft - (fichas.clientWidth - boton.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' });
+}
+fichas.addEventListener('click', (event) => {
+  const boton = (event.target as Element).closest<HTMLElement>('.pelicula');
+  if (boton) elegirPelicula(boton, false);
+});
+fichas.addEventListener('keydown', (event) => {
+  const paso = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+  if (!paso) return;
+  event.preventDefault();
+  const botones = [...fichas.children] as HTMLElement[];
+  const i = botones.findIndex((b) => b.getAttribute('aria-checked') === 'true');
+  const siguiente = botones[Math.min(botones.length - 1, Math.max(0, i + paso))];
+  if (siguiente) elegirPelicula(siguiente, true);
+});
+ganchos.trasCampos.push(pintarPeliculas);
+pintarPeliculas();
+requestAnimationFrame(() => {
+  const elegida = fichas.querySelector<HTMLElement>('[aria-checked="true"]');
+  if (elegida) fichas.scrollLeft = elegida.offsetLeft - (fichas.clientWidth - elegida.offsetWidth) / 2;
+});
+/* ===== fin v0.5.0 ===== */
 
 void start();

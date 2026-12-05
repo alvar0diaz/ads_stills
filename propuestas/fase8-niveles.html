@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ads_stills · Tres caminos para subir de nivel</title>
+<style>
+:root {
+  --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  --apple: cubic-bezier(.32, .72, 0, 1);
+  --muelle: cubic-bezier(.34, 1.4, .5, 1);
+  --acento: #0a84ff;
+  --ambar: #f2a03d;
+}
+* { box-sizing: border-box; }
+html { background: #e7e7ec; }
+body { margin: 0; font: 17px/1.45 var(--sf); color: #1d1d1f; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus { outline: none; }
+button:focus-visible { outline: 3px solid color-mix(in srgb, var(--acento) 60%, transparent); outline-offset: 2px; }
+input:focus, select:focus { outline: none; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.portada { max-width: 760px; margin: 0 auto; padding: 56px 24px 8px; }
+.portada h1 { font-size: 40px; line-height: 1.08; letter-spacing: -.02em; margin: 0 0 14px; }
+.portada p { margin: 0 0 10px; color: #48484d; max-width: 62ch; }
+
+.caminos { display: grid; gap: 56px 40px; padding: 40px 24px 24px; max-width: 1280px; margin: 0 auto;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); justify-items: center; }
+.camino { width: 380px; max-width: 100%; display: flex; flex-direction: column; gap: 16px; }
+.camino h2 { margin: 0; font-size: 26px; letter-spacing: -.015em; }
+.camino h2 small { display: block; font-size: 15px; font-weight: 500; color: #6c6c70; letter-spacing: 0; margin-top: 2px; }
+.camino > p { margin: 0; color: #3a3a3f; }
+.camino ul { margin: 0; padding-left: 20px; color: #3a3a3f; font-size: 15.5px; }
+.camino li + li { margin-top: 6px; }
+.prueba { font-size: 14.5px; color: #6c6c70; background: #fff; border-radius: 14px; padding: 10px 14px; }
+
+/* ---------- El teléfono ---------- */
+.tel { position: relative; width: 360px; height: 760px; border-radius: 54px; padding: 10px; background: #1b1b1d;
+  box-shadow: 0 0 0 1.5px #3a3a3e inset, 0 40px 80px -30px rgb(0 0 0 / .45), 0 12px 30px -12px rgb(0 0 0 / .3); align-self: center; }
+.pantalla { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; isolation: isolate; }
+.isla { position: absolute; z-index: 50; top: 11px; left: 50%; translate: -50% 0; width: 104px; height: 30px; border-radius: 20px; background: #000; }
+.hora { position: absolute; z-index: 40; top: 15px; left: 34px; font-size: 15px; font-weight: 600; }
+
+/* ---------- El papel (marco real: 2160×2678, margen en % del ancho) ---------- */
+.papel { container-type: inline-size; background: #fff; aspect-ratio: 2160 / 2678; display: grid; place-items: center; border-radius: 2px; }
+.papel img { display: block; width: calc(100cqw - var(--m, 2) * 2cqw); aspect-ratio: 4 / 5; object-fit: cover;
+  transition: width .45s var(--apple); }
+.papel img.h { aspect-ratio: 5 / 4; }
+
+/* ---------- Vidrio ---------- */
+.vidrio { background: rgb(255 255 255 / .14); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 0 0 .5px rgb(255 255 255 / .18), 0 10px 30px -12px rgb(0 0 0 / .5); }
+
+/* =====================================================================
+   A. Luz ambiente
+   ===================================================================== */
+.A { background: #000; color: #fff; }
+.A .amb { position: absolute; inset: -30%; z-index: -1; }
+.A .amb i { position: absolute; inset: 0; background-size: cover; background-position: center;
+  filter: blur(46px) saturate(1.7) brightness(.62); opacity: 0; transition: opacity 1.1s ease; transform: scale(1.1); }
+.A .amb i.si { opacity: 1; }
+.A .arriba { position: absolute; z-index: 30; top: 52px; left: 16px; right: 16px; display: flex; align-items: center; gap: 10px; }
+.A .titulo { flex: 1; }
+.A .titulo b { display: block; font-size: 22px; letter-spacing: -.01em; }
+.A .titulo span { font-size: 13px; opacity: .72; }
+.A .redondo { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.A .redondo svg { width: 19px; height: 19px; }
+.A .cuenta { font-size: 14px; font-weight: 600; padding: 8px 12px; border-radius: 20px; font-variant-numeric: tabular-nums; }
+
+.A .mesa { position: absolute; z-index: 10; top: 112px; left: 0; right: 0; height: 360px; perspective: 1000px;
+  transition: transform .6s var(--apple), opacity .6s; transform-origin: 50% 0; }
+.A.abierta .mesa { transform: scale(.62) translateY(-30px); opacity: .9; }
+.A .carta { position: absolute; left: 50%; top: 0; width: 262px; margin-left: -131px; transform-origin: 50% 85%;
+  transition: transform .62s var(--apple), filter .62s, opacity .4s; cursor: grab; touch-action: pan-y; }
+.A .carta .inclina { transition: transform .25s ease-out; transform-style: preserve-3d; position: relative; }
+.A .carta .papel { box-shadow: 0 30px 50px -20px rgb(0 0 0 / .7), 0 2px 6px rgb(0 0 0 / .3); }
+.A .carta .brillo { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; border-radius: 2px;
+  background: radial-gradient(circle at var(--bx, 30%) var(--by, 20%), rgb(255 255 255 / .55), transparent 55%); }
+.A .carta[data-p="0"] { z-index: 3; transform: none; }
+.A .carta[data-p="1"] { z-index: 2; transform: translateY(14px) scale(.93) rotate(4deg); filter: brightness(.6); }
+.A .carta[data-p="2"] { z-index: 1; transform: translateY(24px) scale(.87) rotate(-3deg); filter: brightness(.45); }
+.A .carta.sale { z-index: 4; transform: translateX(-120%) rotate(-16deg); transition-duration: .42s; }
+.A .carta .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.A .carta .flash.va { animation: flash .7s ease-out; }
+@keyframes flash { 10% { opacity: .95; } to { opacity: 0; } }
+.A .puntos { position: absolute; z-index: 12; top: 452px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; transition: opacity .3s; }
+.A.abierta .puntos { opacity: 0; }
+.A .puntos i { width: 6px; height: 6px; border-radius: 3px; background: rgb(255 255 255 / .4); transition: width .4s var(--apple), background .4s; }
+.A .puntos i.si { width: 18px; background: #fff; }
+
+.A .hoja { position: absolute; z-index: 20; left: 8px; right: 8px; bottom: 8px; height: 262px; border-radius: 36px;
+  transition: height .6s var(--apple); overflow: hidden; display: flex; flex-direction: column; }
+.A.abierta .hoja { height: 560px; }
+.A .asa { height: 26px; flex: none; display: grid; place-items: center; }
+.A .asa::before { content: ""; width: 38px; height: 5px; border-radius: 3px; background: rgb(255 255 255 / .45); }
+.A .hoja-dentro { flex: 1; overflow: hidden auto; padding: 0 18px; scrollbar-width: none; }
+.A .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; }
+.A .fila span { font-size: 15px; opacity: .75; }
+.A .fila output { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.A input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: transparent; margin: 0 0 6px; }
+.A input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, #fff var(--p, 33%), rgb(255 255 255 / .22) var(--p, 33%)); }
+.A input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%;
+  background: #fff; box-shadow: 0 4px 12px rgb(0 0 0 / .35); transition: transform .2s var(--muelle); }
+.A input[type=range]:active::-webkit-slider-thumb { transform: scale(1.18); }
+.A .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 6px -18px 0; padding: 4px 18px 10px; scroll-snap-type: x proximity; }
+.A .chip { flex: none; scroll-snap-align: center; display: flex; align-items: center; gap: 8px; padding: 8px 13px 8px 9px; border-radius: 18px;
+  background: rgb(255 255 255 / .1); font-size: 14px; font-weight: 500; transition: background .3s, color .3s, transform .35s var(--muelle); }
+.A .chip i { width: 14px; height: 14px; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); }
+.A .chip.si { background: #fff; color: #000; transform: scale(1.04); }
+.A .mas { opacity: 0; transform: translateY(16px); transition: opacity .4s .1s, transform .6s var(--apple) .05s; }
+.A.abierta .mas { opacity: 1; transform: none; }
+.A .grupo { border-radius: 18px; background: rgb(255 255 255 / .08); margin: 8px 0 14px; }
+.A .grupo .fila { padding: 11px 14px; min-height: 46px; }
+.A .grupo .fila + .fila { box-shadow: inset 0 .5px 0 rgb(255 255 255 / .14); }
+.A .grupo .fila b { font-weight: 500; font-size: 15px; }
+.A .texto { white-space: pre-line; font-size: 14px; line-height: 1.45; padding: 12px 14px; }
+.A .accion { flex: none; margin: 8px 12px 12px; height: 52px; border-radius: 26px; background: #fff; color: #000; font-weight: 600; font-size: 17px;
+  position: relative; overflow: hidden; display: grid; place-items: center; transition: background .4s, color .4s, transform .2s var(--muelle); }
+.A .accion:active { transform: scale(.97); }
+.A .accion .barra { position: absolute; inset: 0; background: rgb(10 132 255 / .25); transform-origin: left; transform: scaleX(0); }
+.A .accion.listo { background: #30d158; color: #fff; }
+
+/* =====================================================================
+   B. Carrete
+   ===================================================================== */
+.B { background: #17120d; color: #f4ece0;
+  background-image: radial-gradient(120% 60% at 50% 26%, #3a2c1d 0%, #17120d 70%); }
+.B .arriba { position: absolute; top: 52px; left: 20px; right: 20px; display: flex; align-items: flex-end; justify-content: space-between; }
+.B .arriba b { font-size: 22px; letter-spacing: -.01em; display: block; }
+.B .arriba span { font-size: 13px; color: #c9b9a2; }
+.B .contador { display: flex; align-items: baseline; gap: 4px; color: var(--ambar); font-weight: 700; font-size: 30px; font-variant-numeric: tabular-nums; }
+.B .contador small { font-size: 12px; font-weight: 600; color: #c9b9a2; }
+.B .rueda { height: 36px; overflow: hidden; display: inline-block; }
+.B .rueda > div { transition: transform .55s var(--muelle); }
+.B .arriba .rueda span { display: block; height: 36px; line-height: 36px; font-size: 30px; color: var(--ambar); }
+.B .visor { position: absolute; top: 96px; left: 0; right: 0; height: 270px; display: grid; place-items: center; overflow: hidden; }
+.B .visor .papel { width: 196px; box-shadow: 0 26px 40px -18px rgb(0 0 0 / .8); transition: transform .5s var(--apple), opacity .5s, filter .5s; }
+.B .visor .papel.izq { transform: translateX(-140%); filter: blur(6px); opacity: 0; }
+.B .visor .papel.der { transform: translateX(140%); filter: blur(6px); opacity: 0; }
+.B .visor .papel.fuera { position: absolute; }
+.B .tira { position: absolute; top: 372px; left: 0; right: 0; height: 96px; background: #2a1c10; overflow-x: auto; scrollbar-width: none;
+  scroll-snap-type: x mandatory; display: flex; gap: 10px; padding: 0 141px; align-items: center;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .06), 0 14px 24px -14px #000; }
+.B .tira::before, .B .tira::after { content: ""; position: sticky; flex: none; }
+.B .perfora { position: absolute; left: 0; right: 0; height: 7px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 6px, #17120d 6px 14px); }
+.B .perfora.a { top: 372px; margin-top: 5px; } .B .perfora.b { top: 372px; margin-top: 84px; }
+.B .cuadro { flex: none; scroll-snap-align: center; width: 62px; height: 62px; position: relative; display: grid; place-items: center;
+  transition: transform .4s var(--muelle), filter .4s; filter: brightness(.55) sepia(.3); }
+.B .cuadro img { width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
+.B .cuadro em { position: absolute; bottom: -15px; left: 0; font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: .06em; color: var(--ambar); opacity: .8; }
+.B .cuadro.si { filter: none; transform: scale(1.12); }
+.B .cuadro.vacio { background: repeating-linear-gradient(45deg, #3b2a19 0 4px, #33240f 4px 8px); border-radius: 2px; }
+.B .cuadro.vacio::after { content: "+"; font-size: 26px; color: var(--ambar); opacity: .8; }
+.B .bajo { position: absolute; top: 484px; left: 0; right: 0; bottom: 0; }
+.B .etq { padding: 0 20px; font-size: 13px; color: #c9b9a2; display: flex; justify-content: space-between; }
+.B .etq b { color: #f4ece0; font-weight: 600; }
+.B .cajas { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 14px 20px 10px; scroll-snap-type: x proximity; }
+.B .caja { flex: none; scroll-snap-align: center; width: 58px; height: 74px; border-radius: 5px; position: relative; overflow: hidden;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 92%, #fff) 0%, var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000) 100%);
+  box-shadow: 0 8px 14px -8px #000, inset 0 1px 0 rgb(255 255 255 / .35);
+  transition: transform .45s var(--muelle), box-shadow .45s; }
+.B .caja::before { content: ""; position: absolute; left: 0; right: 0; top: 46%; height: 8px; background: rgb(255 255 255 / .85); }
+.B .caja span { position: absolute; left: 5px; right: 5px; bottom: 5px; font-size: 8.5px; line-height: 1.1; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .4); }
+.B .caja.si { transform: translateY(-8px) rotate(-4deg) scale(1.06); box-shadow: 0 16px 20px -10px #000, 0 0 0 2px var(--ambar); }
+.B .ficha { margin: 4px 16px 0; padding: 10px 14px; border-radius: 16px; background: rgb(255 255 255 / .06); font-size: 13.5px; line-height: 1.5; white-space: pre-line; color: #e9dfcf; }
+.B .ficha .nuevo { display: inline-block; animation: entra .6s var(--muelle); }
+@keyframes entra { from { transform: translateY(10px) scale(.9); opacity: 0; } }
+.B .revelar { position: absolute; left: 16px; right: 16px; bottom: 16px; height: 50px; border-radius: 25px; background: var(--ambar); color: #20160b;
+  font-weight: 700; font-size: 16.5px; transition: transform .2s var(--muelle), background .3s; }
+.B .revelar:active { transform: scale(.97); }
+.B .revelar.listo { background: #30d158; color: #fff; }
+
+/* =====================================================================
+   C. Así se verá
+   ===================================================================== */
+.C { background: #fff; color: #000; }
+.C .barra-sup { position: absolute; z-index: 20; top: 0; left: 0; right: 0; height: 96px; padding: 50px 16px 0; display: flex; align-items: center; gap: 10px;
+  background: rgb(255 255 255 / .8); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: inset 0 -.5px 0 rgb(0 0 0 / .12); }
+.C .barra-sup b { flex: 1; font-size: 17px; text-align: center; }
+.C .barra-sup button { color: var(--acento); font-size: 16px; }
+.C .lienzo { position: absolute; inset: 0; overflow: auto; padding: 96px 0 120px; scrollbar-width: none; }
+.C .cab { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.C .avatar { width: 34px; height: 34px; border-radius: 50%; background: conic-gradient(from 200deg, #f2a03d, #d23a6a, #7a4bd6, #f2a03d); padding: 2px; }
+.C .avatar i { display: block; width: 100%; height: 100%; border-radius: 50%; border: 2px solid #fff; background: url(fotos/sangines.jpg) center/cover; }
+.C .cab b { font-size: 14px; display: block; }
+.C .cab span { font-size: 12.5px; color: #555; }
+.C .cab .lugar { transition: background .3s; border-radius: 4px; }
+.C .carrusel { position: relative; overflow: hidden; }
+.C .pista { display: flex; transition: transform .55s var(--apple); }
+.C .pista .papel { flex: none; width: 100%; border-radius: 0; }
+.C .toca { position: absolute; top: 10px; right: 10px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 14px; color: #fff;
+  background: rgb(0 0 0 / .4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity .4s; }
+.C .pop { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 12px 14px 8px; border-radius: 22px; color: #000;
+  background: rgb(255 255 255 / .72); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: 0 12px 30px -10px rgb(0 0 0 / .4), inset 0 0 0 .5px rgb(255 255 255 / .6);
+  transform: translateY(20px) scale(.92); opacity: 0; pointer-events: none; transition: transform .5s var(--muelle), opacity .25s; transform-origin: 50% 100%; }
+.C .pop.si { transform: none; opacity: 1; pointer-events: auto; }
+.C .pop .fila { display: flex; justify-content: space-between; font-size: 14px; }
+.C .pop .fila output { font-weight: 600; font-variant-numeric: tabular-nums; }
+.C .pop input { width: 100%; accent-color: #000; }
+.C .dots { display: flex; justify-content: center; gap: 5px; padding: 10px 0 4px; }
+.C .dots i { width: 6px; height: 6px; border-radius: 50%; background: #c7c7cc; transition: background .3s, transform .3s; }
+.C .dots i.si { background: var(--acento); transform: scale(1.15); }
+.C .pie { padding: 4px 14px 0; font-size: 14px; line-height: 1.45; }
+.C .pie > b { margin-right: 6px; }
+.C .linea { display: block; width: 100%; text-align: left; border-radius: 8px; padding: 1px 4px; margin: 0 -4px; transition: background .3s; }
+.C .linea:hover { background: rgb(0 0 0 / .04); }
+.C .linea.copiada { animation: barre .5s ease-out; }
+@keyframes barre { 30% { background: rgb(10 132 255 / .18); } }
+.C .edita { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--apple); }
+.C .edita > div { overflow: hidden; }
+.C .edita.si { grid-template-rows: 1fr; }
+.C .campo { margin: 6px 0 10px; padding: 8px 12px; border-radius: 14px; background: #f2f2f7; }
+.C .campo label { display: block; font-size: 12px; color: #6c6c70; }
+.C .campo input { width: 100%; border: 0; background: none; font: inherit; font-size: 16px; padding: 2px 0; }
+.C .campo .chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
+.C .campo .chips button { font-size: 13px; padding: 5px 10px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .15);
+  transition: background .25s, color .25s, transform .3s var(--muelle); }
+.C .campo .chips button.si { background: #000; color: #fff; transform: scale(1.05); }
+.C .gris { color: #8e8e93; }
+.C .tags { color: #00376b; }
+.C .dock { position: absolute; z-index: 20; left: 14px; right: 14px; bottom: 16px; display: flex; gap: 8px; padding: 6px; border-radius: 30px;
+  background: rgb(255 255 255 / .7); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: 0 14px 34px -14px rgb(0 0 0 / .45), inset 0 0 0 .5px rgb(0 0 0 / .08); }
+.C .dock button { flex: 1; height: 46px; border-radius: 23px; font-weight: 600; font-size: 15.5px; display: flex; align-items: center; justify-content: center; gap: 7px;
+  transition: transform .2s var(--muelle), background .3s; }
+.C .dock button:active { transform: scale(.96); }
+.C .dock svg { width: 18px; height: 18px; }
+.C .dock .uno { background: rgb(0 0 0 / .06); }
+.C .dock .dos { background: #000; color: #fff; }
+.C .aviso { position: absolute; z-index: 30; top: 104px; left: 50%; translate: -50% 0; padding: 9px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; color: #fff;
+  background: rgb(30 30 32 / .85); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  opacity: 0; transform: translateY(-12px) scale(.9); transition: opacity .25s, transform .5s var(--muelle); pointer-events: none; }
+.C .aviso.si { opacity: 1; transform: none; }
+
+.cierre { max-width: 760px; margin: 0 auto; padding: 24px 24px 80px; }
+.cierre h2 { font-size: 26px; margin: 0 0 10px; letter-spacing: -.015em; }
+.cierre p { color: #3a3a3f; margin: 0 0 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="portada">
+  <h1>Tres caminos para que ads_stills se sienta hecha a mano</h1>
+  <p>Ahora mismo la app es una lista de campos ordenada: funciona, pero no se nota que es una herramienta para fotos. Las tres propuestas mantienen los mismos pasos (elegir fotos, marco, datos, copiar y guardar) y cambian dónde se hacen y cómo responden.</p>
+  <p>Son maquetas que funcionan: toca, arrastra y desliza dentro de cada teléfono. Usan tus fotos de San Ginés y Gran Vía con el marco real del 2 %.</p>
+</header>
+
+<main class="caminos">
+
+  <!-- ===================== A ===================== -->
+  <section class="camino">
+    <h2>A. Luz ambiente<small>La foto tiñe toda la app y los ajustes flotan encima</small></h2>
+    <div class="tel"><div class="pantalla A" id="A">
+      <div class="isla"></div><div class="hora">9:41</div>
+      <div class="amb"><i></i><i></i></div>
+      <div class="arriba">
+        <div class="titulo"><b>Publicación</b><span>@ads_stills</span></div>
+        <div class="cuenta vidrio"><span id="aN">1</span> de 2</div>
+        <button class="redondo vidrio" aria-label="Empezar otra publicación"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>
+      </div>
+      <div class="mesa" id="aMesa"></div>
+      <div class="puntos" id="aPuntos"><i class="si"></i><i></i></div>
+      <div class="hoja vidrio">
+        <button class="asa" id="aAsa" aria-label="Mostrar más ajustes"></button>
+        <div class="hoja-dentro">
+          <div class="fila"><span>Marco</span><output id="aM">2 %</output></div>
+          <input type="range" id="aRango" min="1" max="4" step=".25" value="2" aria-label="Grosor del marco">
+          <div class="fila"><span>Simulación de película</span></div>
+          <div class="chips" id="aChips"></div>
+          <div class="mas">
+            <div class="grupo">
+              <div class="fila"><span>Ciudad</span><b>Madrid</b></div>
+              <div class="fila"><span>Mes</span><b>Diciembre 2026</b></div>
+              <div class="fila"><span>Cámara</span><b>Fujifilm X half</b></div>
+            </div>
+            <div class="grupo texto" id="aTexto"></div>
+          </div>
+        </div>
+        <button class="accion" id="aAccion"><span class="barra"></span><span class="et">Preparar 2 fotos</span></button>
+      </div>
+    </div></div>
+    <p>El fondo deja de ser negro: es tu propia foto, desenfocada y con su color, como la portada de un disco en Música. Las fotos se apilan como copias en papel y se pasan con el dedo; al moverlas, la luz resbala por el papel.</p>
+    <ul>
+      <li>Ajustes en una hoja de vidrio que sube y baja; al subirla, la foto se aleja hacia atrás.</li>
+      <li>El grosor del marco y la película se cambian sin salir de la foto.</li>
+      <li>Al preparar, cada copia hace un destello, como un flash, y el botón se llena.</li>
+    </ul>
+    <p class="prueba">Prueba: arrastra la foto a un lado, mueve el ratón por encima, sube la hoja con el asa y pulsa «Preparar 2 fotos».</p>
+  </section>
+
+  <!-- ===================== B ===================== -->
+  <section class="camino">
+    <h2>B. Carrete<small>La publicación es un rollo de película</small></h2>
+    <div class="tel"><div class="pantalla B" id="B">
+      <div class="isla"></div><div class="hora">9:41</div>
+      <div class="arriba">
+        <div><b>Rollo de hoy</b><span>Madrid, diciembre</span></div>
+        <div class="contador"><div class="rueda"><div id="bRueda"><span>01</span><span>02</span></div></div><small>/ 02</small></div>
+      </div>
+      <div class="visor" id="bVisor"></div>
+      <div class="tira" id="bTira"></div>
+      <div class="perfora a"></div><div class="perfora b"></div>
+      <div class="bajo">
+        <div class="etq"><span>Película</span><b id="bNombre">Classic Chrome</b></div>
+        <div class="cajas" id="bCajas"></div>
+        <div class="ficha" id="bFicha"></div>
+      </div>
+      <button class="revelar" id="bRevelar">Preparar 2 fotos</button>
+    </div></div>
+    <p>Las miniaturas pasan a ser fotogramas de una tira de película con sus perforaciones y su numeración. El contador de la cámara rueda al cambiar de foto y la simulación se elige entre cajas de carrete.</p>
+    <ul>
+      <li>La foto avanza de lado, como al pasar la palanca de arrastre.</li>
+      <li>Cada simulación tiene su caja con color propio; la elegida se levanta.</li>
+      <li>La ficha (lugar, fecha, cámara, película) se monta sola debajo.</li>
+    </ul>
+    <p class="prueba">Prueba: desliza la tira o toca un fotograma, elige otra caja y pulsa «Preparar 2 fotos».</p>
+  </section>
+
+  <!-- ===================== C ===================== -->
+  <section class="camino">
+    <h2>C. Así se verá<small>Editas sobre la publicación, no sobre un formulario</small></h2>
+    <div class="tel"><div class="pantalla C" id="C">
+      <div class="isla"></div><div class="hora">9:41</div>
+      <div class="barra-sup"><button>Nueva</button><b>Vista previa</b><button>Fotos</button></div>
+      <div class="lienzo">
+        <div class="cab"><div class="avatar"><i></i></div><div><b>ads_stills</b><span class="lugar" id="cLugarCab">Madrid, España</span></div></div>
+        <div class="carrusel" id="cCarrusel">
+          <div class="pista" id="cPista"></div>
+          <div class="toca" id="cToca">Toca para el marco</div>
+          <div class="pop" id="cPop">
+            <div class="fila"><span>Marco</span><output id="cM">2 %</output></div>
+            <input type="range" id="cRango" min="1" max="4" step=".25" value="2" aria-label="Grosor del marco">
+          </div>
+        </div>
+        <div class="dots" id="cDots"><i class="si"></i><i></i></div>
+        <div class="pie" id="cPie"></div>
+      </div>
+      <div class="aviso" id="cAviso">Descripción copiada</div>
+      <div class="dock">
+        <button class="uno" id="cCopiar"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>Copiar texto</button>
+        <button class="dos" id="cGuardar"><svg viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14"/></svg>Guardar 2</button>
+      </div>
+    </div></div>
+    <p>La pantalla principal es la publicación tal como saldrá en Instagram: cabecera, carrusel y texto. Tocas la foto para ajustar el marco y tocas cualquier línea del texto para cambiarla allí mismo.</p>
+    <ul>
+      <li>Desaparece la lista de campos: cada dato se edita en su línea.</li>
+      <li>Ves el resultado final en todo momento, sin ir y venir.</li>
+      <li>Al copiar, el texto se ilumina línea a línea para confirmar qué se ha copiado.</li>
+    </ul>
+    <p class="prueba">Prueba: desliza o toca la foto, toca la línea 📍 o 🎞️ y escribe, y pulsa «Copiar texto».</p>
+  </section>
+</main>
+
+<section class="cierre">
+  <h2>Mi recomendación</h2>
+  <p><strong>A como base, con las cajas de película de B.</strong> A es la que más sube el nivel sin cambiar cómo usas la app: la foto pasa a mandar en toda la pantalla y el vidrio deja de estar solo abajo. Las cajas de B hacen que elegir la película sea un pequeño gusto en vez de una lista.</p>
+  <p>C es la más original, pero cambia la forma de trabajar: tendrías que acostumbrarte a editar tocando el texto.</p>
+  <p>Se pueden mezclar piezas de las tres. Dime cuál prefieres o qué piezas te gustan de cada una.</p>
+</section>
+
+<script>
+const FOTOS = [
+  { src: 'fotos/sangines.jpg', v: true, lugar: 'Madrid' },
+  { src: 'fotos/granvia.jpg', v: false, lugar: 'Madrid' },
+];
+const PELICULAS = [
+  ['Provia', '#2f8a57'], ['Velvia', '#b52e6b'], ['Astia', '#6b6fc0'], ['Classic Chrome', '#7c7166'], ['Reala Ace', '#23888a'],
+  ['Classic Neg.', '#c8602b'], ['Nostalgic Neg.', '#c79232'], ['Eterna', '#2b5964'], ['Acros', '#2a2a2a'], ['Acros + Ye', '#b39a1f'],
+  ['Acros + R', '#9b2a24'], ['Acros + G', '#3e6b33'], ['Sepia', '#8a6741'],
+];
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (id) => document.getElementById(id);
+const papel = (f, m = 2) => `<div class="papel" style="--m:${m}"><img src="${f.src}" class="${f.v ? '' : 'h'}" alt="" draggable="false"></div>`;
+const descripcion = (d) => [
+  d.frase, '',
+  `📍 ${d.ciudad}, España`, `📅 Diciembre, 2026`, `📷 Fujifilm X half`, d.pelicula ? `⠀⠀🎞️ ${d.pelicula}` : null,
+  '', '.', '.', '.', '', `#streetphotography #${d.ciudad.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]/g, '')}`,
+].filter((l) => l !== null).join('\n');
+
+/* ============ A ============ */
+(() => {
+  const A = $('A'), mesa = $('aMesa'), luces = A.querySelectorAll('.amb i');
+  let orden = [0, 1], luz = 0, pelicula = 'Classic Chrome', m = 2;
+  mesa.innerHTML = FOTOS.map((f, i) => `<div class="carta" data-i="${i}"><div class="inclina">${papel(f)}<div class="brillo"></div><div class="flash"></div></div></div>`).join('');
+  const cartas = [...mesa.children];
+  function colocar() {
+    orden.forEach((i, p) => (cartas[i].dataset.p = p));
+    $('aN').textContent = orden[0] + 1;
+    [...$('aPuntos').children].forEach((d, i) => d.classList.toggle('si', i === orden[0]));
+    luz ^= 1;
+    luces[luz].style.backgroundImage = `url(${FOTOS[orden[0]].src})`;
+    luces[luz].classList.add('si'); luces[luz ^ 1].classList.remove('si');
+  }
+  luz = 1; colocar();
+  function pasar() {
+    const c = cartas[orden[0]];
+    c.classList.add('sale');
+    setTimeout(() => { orden.push(orden.shift()); c.classList.remove('sale'); colocar(); }, calmo ? 0 : 300);
+  }
+  // Arrastrar o tocar para pasar; inclinar con el puntero.
+  cartas.forEach((c) => {
+    const inc = c.querySelector('.inclina'), br = c.querySelector('.brillo');
+    let x0 = null, movio = false;
+    c.addEventListener('pointerdown', (e) => { x0 = e.clientX; movio = false; c.setPointerCapture(e.pointerId); c.style.transition = 'none'; });
+    c.addEventListener('pointermove', (e) => {
+      const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      if (!calmo) inc.style.transform = `rotateY(${(px - .5) * 14}deg) rotateX(${(.5 - py) * 12}deg)`;
+      br.style.setProperty('--bx', `${px * 100}%`); br.style.setProperty('--by', `${py * 100}%`);
+      if (x0 !== null) { const dx = e.clientX - x0; if (Math.abs(dx) > 6) movio = true; c.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`; }
+    });
+    const soltar = (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null; c.style.transition = ''; c.style.transform = '';
+      if (Math.abs(dx) > 70 || !movio) pasar();
+    };
+    c.addEventListener('pointerup', soltar); c.addEventListener('pointercancel', soltar);
+    c.addEventListener('pointerleave', () => (inc.style.transform = ''));
+  });
+  // Hoja
+  $('aAsa').onclick = () => { A.classList.toggle('abierta'); $('aAsa').setAttribute('aria-label', A.classList.contains('abierta') ? 'Mostrar menos ajustes' : 'Mostrar más ajustes'); };
+  // Marco
+  const rango = $('aRango');
+  const pintarRango = () => rango.style.setProperty('--p', `${((rango.value - 1) / 3) * 100}%`);
+  rango.oninput = () => { m = +rango.value; $('aM').textContent = `${String(m).replace('.', ',')} %`; mesa.querySelectorAll('.papel').forEach((p) => p.style.setProperty('--m', m)); pintarRango(); };
+  pintarRango();
+  // Película
+  const texto = () => ($('aTexto').textContent = descripcion({ frase: 'Si miras hacia arriba…', ciudad: 'Madrid', pelicula }));
+  $('aChips').innerHTML = PELICULAS.map(([n, c]) => `<button class="chip${n === pelicula ? ' si' : ''}" style="--c:${c}"><i></i>${n}</button>`).join('');
+  $('aChips').onclick = (e) => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    $('aChips').querySelectorAll('.chip').forEach((x) => x.classList.toggle('si', x === b));
+    pelicula = b.textContent; texto();
+    b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calmo ? 'auto' : 'smooth' });
+  };
+  texto();
+  requestAnimationFrame(() => { const c = $('aChips'), s = c.querySelector('.si'); c.scrollLeft = s.offsetLeft - (c.clientWidth - s.offsetWidth) / 2; });
+  // Preparar
+  const acc = $('aAccion'), barra = acc.querySelector('.barra'), et = acc.querySelector('.et');
+  acc.onclick = async () => {
+    if (acc.classList.contains('listo')) { acc.classList.remove('listo'); et.textContent = 'Preparar 2 fotos'; return; }
+    if (acc.dataset.ocupado) return; acc.dataset.ocupado = 1;
+    for (let k = 0; k < 2; k++) {
+      et.textContent = `Preparando ${k + 1} de 2`;
+      const c = cartas[orden[0]]; c.querySelector('.flash').classList.remove('va'); void c.offsetWidth; c.querySelector('.flash').classList.add('va');
+      barra.style.transition = 'transform .6s var(--apple)'; barra.style.transform = `scaleX(${(k + 1) / 2})`;
+      await new Promise((r) => setTimeout(r, 700));
+      if (k === 0) pasar();
+      await new Promise((r) => setTimeout(r, 350));
+    }
+    barra.style.transition = 'none'; barra.style.transform = 'scaleX(0)';
+    acc.classList.add('listo'); et.textContent = '✓ 2 fotos listas · Guardar'; delete acc.dataset.ocupado;
+  };
+})();
+
+/* ============ B ============ */
+(() => {
+  const visor = $('bVisor'), tira = $('bTira');
+  let actual = 0, pelicula = 'Classic Chrome';
+  visor.innerHTML = papel(FOTOS[0]);
+  tira.innerHTML = FOTOS.map((f, i) => `<button class="cuadro${i === 0 ? ' si' : ''}" data-i="${i}" aria-label="Foto ${i + 1}"><img src="${f.src}" alt=""><em>${i + 1}  ▸ ${i + 1}A</em></button>`).join('')
+    + `<button class="cuadro vacio" aria-label="Añadir fotos"><em>3  ▸ 3A</em></button>`;
+  function ir(i) {
+    if (i === actual || i >= FOTOS.length) return;
+    const dir = i > actual ? 1 : -1, viejo = visor.querySelector('.papel');
+    const tmp = document.createElement('div'); tmp.innerHTML = papel(FOTOS[i]); const nuevo = tmp.firstElementChild;
+    nuevo.classList.add('fuera', dir > 0 ? 'der' : 'izq'); visor.append(nuevo);
+    viejo.classList.add('fuera'); void nuevo.offsetWidth;
+    viejo.classList.add(dir > 0 ? 'izq' : 'der'); nuevo.classList.remove('der', 'izq');
+    setTimeout(() => { viejo.remove(); nuevo.classList.remove('fuera'); }, calmo ? 0 : 520);
+    actual = i;
+    $('bRueda').style.transform = `translateY(${-36 * i}px)`;
+    tira.querySelectorAll('.cuadro').forEach((c) => c.classList.toggle('si', +c.dataset.i === i));
+  }
+  tira.onclick = (e) => { const c = e.target.closest('.cuadro'); if (!c || c.classList.contains('vacio')) return; c.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calmo ? 'auto' : 'smooth' }); ir(+c.dataset.i); };
+  let t; tira.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => {
+    const centro = tira.scrollLeft + tira.clientWidth / 2;
+    let mejor = 0, dist = 1e9; tira.querySelectorAll('.cuadro:not(.vacio)').forEach((c) => { const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - centro); if (d < dist) { dist = d; mejor = +c.dataset.i; } });
+    ir(mejor);
+  }, 90); });
+  const ficha = (nuevo) => { $('bFicha').innerHTML = `📷 Fujifilm X half\n⠀⠀<span class="${nuevo ? 'nuevo' : ''}">🎞️ ${pelicula}</span>`; };
+  $('bCajas').innerHTML = PELICULAS.map(([n, c]) => `<button class="caja${n === pelicula ? ' si' : ''}" style="--c:${c}" aria-label="${n}"><span>${n}</span></button>`).join('');
+  $('bCajas').onclick = (e) => {
+    const b = e.target.closest('.caja'); if (!b) return;
+    $('bCajas').querySelectorAll('.caja').forEach((x) => x.classList.toggle('si', x === b));
+    pelicula = b.getAttribute('aria-label'); $('bNombre').textContent = pelicula; ficha(true);
+    b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calmo ? 'auto' : 'smooth' });
+  };
+  ficha(false);
+  requestAnimationFrame(() => { const c = $('bCajas'), s = c.querySelector('.si'); c.scrollLeft = s.offsetLeft - (c.clientWidth - s.offsetWidth) / 2; });
+  const rev = $('bRevelar');
+  rev.onclick = async () => {
+    if (rev.classList.contains('listo')) { rev.classList.remove('listo'); rev.textContent = 'Preparar 2 fotos'; return; }
+    if (rev.dataset.ocupado) return; rev.dataset.ocupado = 1;
+    for (let i = 0; i < FOTOS.length; i++) {
+      rev.textContent = `Preparando ${i + 1} de 2…`;
+      tira.querySelectorAll('.cuadro')[i].scrollIntoView({ inline: 'center', block: 'nearest', behavior: calmo ? 'auto' : 'smooth' });
+      ir(i); await new Promise((r) => setTimeout(r, 800));
+    }
+    rev.classList.add('listo'); rev.textContent = '✓ Listas · Guardar 2 fotos'; delete rev.dataset.ocupado;
+  };
+})();
+
+/* ============ C ============ */
+(() => {
+  const pista = $('cPista'), pop = $('cPop');
+  let actual = 0, d = { frase: 'Si miras hacia arriba…', ciudad: 'Madrid', pelicula: 'Classic Chrome' };
+  pista.innerHTML = FOTOS.map((f) => papel(f)).join('');
+  const ir = (i) => { actual = (i + FOTOS.length) % FOTOS.length; pista.style.transform = `translateX(${-100 * actual}%)`; [...$('cDots').children].forEach((x, k) => x.classList.toggle('si', k === actual)); };
+  let x0 = null, movio = false;
+  const car = $('cCarrusel');
+  car.addEventListener('pointerdown', (e) => { if (e.target.closest('.pop')) return; x0 = e.clientX; movio = false; });
+  car.addEventListener('pointerup', (e) => {
+    if (x0 === null) return; const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) { ir(actual + (dx < 0 ? 1 : -1)); return; }
+    pop.classList.toggle('si'); $('cToca').style.opacity = pop.classList.contains('si') ? 0 : 1;
+  });
+  $('cRango').oninput = (e) => { const m = +e.target.value; $('cM').textContent = `${String(m).replace('.', ',')} %`; pista.querySelectorAll('.papel').forEach((p) => p.style.setProperty('--m', m)); };
+
+  const pie = $('cPie');
+  function pintar() {
+    const etiqueta = d.ciudad.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]/g, '');
+    pie.innerHTML = `
+      <button class="linea" data-c="frase"><b>ads_stills</b> ${d.frase}</button>
+      <div class="edita" data-e="frase"><div><div class="campo"><label>Frase</label><input data-k="frase" value="${d.frase}"></div></div></div>
+      <br>
+      <button class="linea" data-c="ciudad">📍 ${d.ciudad}, España</button>
+      <div class="edita" data-e="ciudad"><div><div class="campo"><label>Ciudad</label><input data-k="ciudad" value="${d.ciudad}"></div></div></div>
+      <button class="linea">📅 Diciembre, 2026</button>
+      <button class="linea">📷 Fujifilm X half</button>
+      <button class="linea" data-c="pelicula">⠀⠀🎞️ ${d.pelicula}</button>
+      <div class="edita" data-e="pelicula"><div><div class="campo"><label>Simulación de película</label><div class="chips">${PELICULAS.map(([n]) => `<button data-p="${n}" class="${n === d.pelicula ? 'si' : ''}">${n}</button>`).join('')}</div></div></div></div>
+      <br><span class="gris">.<br>.<br>.</span><br><br>
+      <span class="tags">#streetphotography #${etiqueta}</span>`;
+    $('cLugarCab').textContent = `${d.ciudad}, España`;
+  }
+  pintar();
+  let abierto = null;
+  pie.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-p]');
+    if (chip) { d.pelicula = chip.dataset.p; pie.querySelector('[data-c="pelicula"]').textContent = `⠀⠀🎞️ ${d.pelicula}`; pie.querySelectorAll('[data-p]').forEach((x) => x.classList.toggle('si', x === chip)); return; }
+    const l = e.target.closest('.linea[data-c]'); if (!l) return;
+    const ed = pie.querySelector(`[data-e="${l.dataset.c}"]`);
+    pie.querySelectorAll('.edita.si').forEach((x) => x !== ed && x.classList.remove('si'));
+    ed.classList.toggle('si'); abierto = ed.classList.contains('si') ? l.dataset.c : null;
+    const inp = ed.querySelector('input'); if (inp && abierto) setTimeout(() => inp.focus({ preventScroll: true }), 200);
+  });
+  pie.addEventListener('input', (e) => {
+    const k = e.target.dataset.k; if (!k) return; d[k] = e.target.value;
+    const l = pie.querySelector(`[data-c="${k}"]`);
+    if (k === 'frase') l.innerHTML = `<b>ads_stills</b> ${d.frase}`;
+    if (k === 'ciudad') { l.textContent = `📍 ${d.ciudad}, España`; $('cLugarCab').textContent = `${d.ciudad}, España`;
+      pie.querySelector('.tags').textContent = `#streetphotography #${d.ciudad.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]/g, '')}`; }
+  });
+  $('cCopiar').onclick = () => {
+    pie.querySelectorAll('.edita.si').forEach((x) => x.classList.remove('si'));
+    const lineas = pie.querySelectorAll('.linea');
+    lineas.forEach((l, i) => setTimeout(() => { l.classList.remove('copiada'); void l.offsetWidth; l.classList.add('copiada'); }, calmo ? 0 : i * 70));
+    navigator.clipboard?.writeText(descripcion(d)).catch(() => {});
+    const a = $('cAviso'); a.textContent = 'Descripción copiada'; a.classList.add('si'); setTimeout(() => a.classList.remove('si'), 1600);
+  };
+  $('cGuardar').onclick = () => { const a = $('cAviso'); a.textContent = '2 fotos guardadas en Fotos'; a.classList.add('si'); setTimeout(() => a.classList.remove('si'), 1600); };
+})();
+</script>
+</body>
+</html>
