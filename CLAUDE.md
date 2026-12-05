@@ -100,3 +100,7 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 - Bloque `v0.4.0` al final de `main.ts`: reflejo del vidrio (`--lx`/`--ly`), pestañas con gota y seguimiento del scroll, botón redondo `#prepareRound` que pulsa `#prepare` y sigue `progress.value` con un anillo, brillo sobre la foto cuando `#results` se muestra, hoja de contactos con View Transitions (`view-transition-name: foto` solo durante la transición). En `render()` se añadió `fitTools.hidden`.
 - Probado en el navegador del Mac a 375 × 812 y 1280 × 800, claro y oscuro: pestañas, contactos, preparar, hoja de cámaras. `npm test`, `typecheck` y `build` en verde. Sin probar en iPhone real ni con lector de pantalla.
 - Desplegada el 2026-12-03 (commit 3edc1dc), con el visto bueno del usuario. Falta que la pruebe en iPhone, iPad y Mac.
+
+### 0.4.1 · Lienzo a la medida de Instagram (2026-12-05)
+- Medido en @ads_stills: Instagram guarda las verticales a 0,8066 (2160×2678). Con 2160×2700 recortaba unos 22 px de arriba y abajo y el blanco quedaba más fino que en los lados. Las fotos de la app anterior (≈1612×2000) ya tenían esa proporción.
+- `OUTPUT_HEIGHT` = 2678; vista previa 1080×1339, miniaturas 120×149, `aspect-ratio: 2160 / 2678`. Margen igual (2 % del ancho = 43 px en los cuatro lados); la vertical queda en 4:5 casi exacto y la horizontal sigue a 5:4.

@@ -127,7 +127,7 @@ button:disabled { opacity: .4; cursor: default; }
 .stage, .grupo { scroll-margin-top: 14px; }
 .visor { position: relative; align-self: center; width: 100%; }
 #view {
-  display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; background: #fff; border-radius: var(--r-papel);
+  display: block; width: 100%; height: auto; aspect-ratio: 2160 / 2678; background: #fff; border-radius: var(--r-papel);
   box-shadow: 0 22px 44px -22px rgb(0 0 0 / .5), 0 0 0 .5px rgb(0 0 0 / .1);
   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
 }
@@ -172,7 +172,7 @@ button:disabled { opacity: .4; cursor: default; }
   display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; overflow: visible; padding: 3px;
   mask-image: none !important;
 }
-.stage.contactos .strip button { height: auto; aspect-ratio: 4 / 5; border-radius: var(--r-papel); box-shadow: 0 8px 18px -10px rgb(0 0 0 / .5), 0 0 0 .5px rgb(0 0 0 / .1); }
+.stage.contactos .strip button { height: auto; aspect-ratio: 2160 / 2678; border-radius: var(--r-papel); box-shadow: 0 8px 18px -10px rgb(0 0 0 / .5), 0 0 0 .5px rgb(0 0 0 / .1); }
 ::view-transition-group(foto) { animation-duration: .45s; animation-timing-function: var(--apple); }
 
 /* La descripción tal como saldrá, bajo la foto. Solo con fotos. */
@@ -268,7 +268,7 @@ progress::-moz-progress-bar { background: var(--acento); }
 #outputs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 12px; }
 #outputs li { display: flex; flex-direction: column; gap: 8px; }
 #outputs img {
-  width: 100%; height: auto; aspect-ratio: 4 / 5; display: block; background: #fff; border-radius: var(--r-papel);
+  width: 100%; height: auto; aspect-ratio: 2160 / 2678; display: block; background: #fff; border-radius: var(--r-papel);
   box-shadow: 0 12px 24px -14px rgb(0 0 0 / .5), 0 0 0 .5px rgb(0 0 0 / .1);
 }
 #outputs button { min-height: 40px; font-size: var(--t-nota); }

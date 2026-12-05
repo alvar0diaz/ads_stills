@@ -57,17 +57,17 @@ async function run(): Promise<void> {
   const out = await exportPhoto(vertical, 2);
   const v = await pixels(out);
   check('Exporta JPEG', out.type === 'image/jpeg', out.type);
-  check('Mide 2160×2700', v.width === 2160 && v.height === 2700, `${v.width}×${v.height}`);
+  check('Mide 2160×2678', v.width === 2160 && v.height === 2678, `${v.width}×${v.height}`);
   check('Fondo blanco en la esquina', white(v.at(2, 2)), String(v.at(2, 2)));
-  check('Margen de 43 px a la izquierda', white(v.at(40, 1350)) && red(v.at(46, 1350)));
+  check('Margen de 43 px a la izquierda', white(v.at(40, 1339)) && red(v.at(46, 1339)));
   check('Margen de 43 px arriba', white(v.at(500, 40)) && red(v.at(500, 46)));
-  check('Margen de 43 px a la derecha y abajo', white(v.at(2120, 1350)) && blue(v.at(2113, 1350))
-    && white(v.at(500, 2660)) && red(v.at(500, 2653)));
+  check('Margen de 43 px a la derecha y abajo', white(v.at(2120, 1339)) && blue(v.at(2113, 1339))
+    && white(v.at(500, 2638)) && red(v.at(500, 2631)));
 
   const wide = await loadPhoto(file(await sample(4000, 3000), 'h.jpg'));
   const h = await pixels(await exportPhoto(wide, 2));
-  check('Horizontal: blanco hasta unos 521 px arriba y abajo',
-    white(h.at(500, 517)) && red(h.at(500, 525)) && red(h.at(500, 2175)) && white(h.at(500, 2183)));
+  check('Horizontal: blanco hasta unos 510 px arriba y abajo',
+    white(h.at(500, 506)) && red(h.at(500, 514)) && red(h.at(500, 2164)) && white(h.at(500, 2172)));
 
   // Orientación 6: la foto se guarda tumbada y debe verse girada 90° a la derecha.
   const rotated = await loadPhoto(file(await withOrientation(await sample(1200, 800), 6), 'exif.jpg'));

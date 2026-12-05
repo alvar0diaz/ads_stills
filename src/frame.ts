@@ -1,7 +1,9 @@
 /** Geometría y dibujo del marco. Sin dependencias de la interfaz. */
 
 export const OUTPUT_WIDTH = 2160;
-export const OUTPUT_HEIGHT = 2700;
+/** Alto que Instagram conserva en las verticales: con 2700 (4:5 exacto) recorta unos 22 px
+ * de arriba y abajo y el blanco queda más fino que en los lados (comprobado el 2026-12-05). */
+export const OUTPUT_HEIGHT = 2678;
 export const JPEG_QUALITY = 0.94;
 
 export const MARGIN_MIN = 1;
@@ -56,7 +58,7 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
  * La caja de destino se calcula en píxeles enteros del tamaño de salida y se
- * escala al lienzo pedido (siempre 4:5), así la vista previa coincide con la
+ * escala al lienzo pedido (siempre 2160:2678), así la vista previa coincide con la
  * exportación.
  */
 export function geometry(photo: Size, canvasWidth: number, options: FrameOptions): Geometry {
@@ -125,7 +127,7 @@ export function canReframe(photo: Size, options: FrameOptions): boolean {
   return g.freeX >= 1 || g.freeY >= 1;
 }
 
-/** Pinta fondo blanco y la foto enmarcada en un lienzo 4:5. */
+/** Pinta fondo blanco y la foto enmarcada en el lienzo de salida. */
 export function drawFrame(
   canvas: HTMLCanvasElement,
   image: (CanvasImageSource & Size) | null,

@@ -32,19 +32,19 @@ describe('Mi formato', () => {
     expect(g.sy).toBeCloseTo(g.freeY / 2, 6);
   });
 
-  it('horizontal: ancho interior, 5:4 centrada y unos 521 px de blanco', () => {
+  it('horizontal: ancho interior, 5:4 centrada y unos 510 px de blanco', () => {
     const g = geometry(horizontal, W, options());
     expect(g.dw).toBe(2074);
     expect(g.dw / g.dh).toBeCloseTo(1.25, 2);
-    expect(g.dy).toBeGreaterThanOrEqual(520);
-    expect(g.dy).toBeLessThanOrEqual(521);
+    expect(g.dy).toBeGreaterThanOrEqual(509);
+    expect(g.dy).toBeLessThanOrEqual(510);
     expect(Math.abs(H - g.dy - g.dh - g.dy)).toBeLessThanOrEqual(1);
     expect(g.sw / g.sh).toBeCloseTo(g.dw / g.dh, 6);
     expect(g.sx).toBeCloseTo((3200 - g.sw) / 2, 6);
   });
 
   it('cuadrada: sigue la rama vertical', () => {
-    expect(geometry(square, W, options())).toMatchObject({ dx: 43, dy: 43, dw: 2074, dh: 2614 });
+    expect(geometry(square, W, options())).toMatchObject({ dx: 43, dy: 43, dw: 2074, dh: 2592 });
   });
 
   it('el encuadre recorre la holgura de principio a fin', () => {

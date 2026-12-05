@@ -116,7 +116,7 @@ function renderStrip(): void {
       // Un solo alto en el tabulador: dentro de la tira se va con las flechas.
       button.tabIndex = i === carousel.selected ? 0 : -1;
       canvas.width = 120;
-      canvas.height = 150;
+      canvas.height = 149;
       drawFrame(canvas, photo.thumb, optionsFor(photo));
       develop(canvas, elapsed(photo.id));
       button.append(canvas);
