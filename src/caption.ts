@@ -11,7 +11,7 @@ export const FILM_SIMULATIONS = [
   'Nostalgic Neg.', 'Eterna', 'Acros', 'Acros + Ye', 'Acros + R', 'Acros + G', 'Sepia',
 ] as const;
 
-export const FILM_INDENT = '⠀⠀⠀';
+export const FILM_INDENT = '\u2800\u2800';
 
 export interface CaptionData {
   phrase: string;
