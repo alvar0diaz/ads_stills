@@ -83,6 +83,19 @@
   </section>
   </div>
 </div>
+<dialog id="editor" aria-labelledby="hEditor">
+  <div class="hoja-cabecera">
+    <h2 id="hEditor">Encuadre</h2>
+    <button type="button" id="editorListo" class="enlace fuerte">Listo</button>
+  </div>
+  <div class="segmento" role="group" aria-label="Cómo entra la foto">
+    <button type="button" id="ajRellenar" class="toggle">Recortar</button>
+    <button type="button" id="ajEntera" class="toggle">Foto entera</button>
+  </div>
+  <div class="mesa"><canvas id="editorLienzo" tabindex="0" role="img"></canvas></div>
+  <p id="editorNota" class="nota"></p>
+  <button type="button" id="editorCentrar" class="secundario">Centrar</button>
+</dialog>
 <script type="module" src="/src/imprimir/imprimir.ts"></script>
 </body>
 </html>

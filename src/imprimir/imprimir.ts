@@ -4,8 +4,8 @@ import './imprimir.css';
 import { decode, fitWithin, openError, release, scaled, toJpeg } from '../images';
 import { canShareFiles, prefersShare, shareFiles } from '../share';
 import {
-  A4, RESOLUCION_MINIMA, TAMANOS, TAMANO_INICIAL, maquetar, marcasDeCorte, mmAPx, rejillaPara, capacidad,
-  resolucion, tamano, type Colocacion, type Hoja,
+  A4, ENCUADRE_INICIAL, RESOLUCION_MINIMA, TAMANOS, TAMANO_INICIAL, capacidad, formaDerecha, maquetar, marcasDeCorte,
+  mmAPx, recorte, rejillaPara, resolucion, tamano, type Caja, type Colocacion, type Encuadre, type Hoja,
 } from './maqueta';
 import { paginaDeComprobacion } from './comprobacion';
 import { Pagina, crearPdf, type ImagenPdf } from './pdf';
@@ -28,6 +28,7 @@ interface Foto {
   alto: number;
   tamanoId: string;
   copias: number;
+  encuadre: Encuadre;
 }
 
 const porId = <T extends HTMLElement>(id: string) => {
@@ -85,7 +86,7 @@ async function cargar(archivo: File): Promise<Foto> {
     const miniatura = scaled(trabajo, fitWithin(medida.width, medida.height, LADO_MINIATURA));
     return {
       id: nuevoId(), nombre: archivo.name, blob, miniatura, ancho: medida.width, alto: medida.height,
-      tamanoId: tamanoTodas.value || TAMANO_INICIAL, copias: 1,
+      tamanoId: tamanoTodas.value || TAMANO_INICIAL, copias: 1, encuadre: { ...ENCUADRE_INICIAL },
     };
   } finally {
     release(trabajo);
@@ -133,12 +134,16 @@ function filaDe(foto: Foto, indice: number): HTMLLIElement {
   const li = document.createElement('li');
   li.className = 'fila pedido';
 
-  const mini = document.createElement('canvas');
-  mini.width = foto.miniatura.width;
-  mini.height = foto.miniatura.height;
-  mini.getContext('2d')!.drawImage(foto.miniatura, 0, 0);
+  // La miniatura enseña la copia tal como saldrá; al tocarla se ajusta el encuadre.
+  const mini = document.createElement('button');
+  mini.type = 'button';
   mini.className = 'mini';
-  mini.setAttribute('aria-hidden', 'true');
+  mini.setAttribute('aria-label', `Encuadre de ${foto.nombre}`);
+  mini.title = 'Ajustar el encuadre';
+  const lienzoMini = document.createElement('canvas');
+  pintarCopia(lienzoMini, foto, foto.miniatura, 120);
+  mini.append(lienzoMini);
+  mini.onclick = () => abrirEditor(foto);
 
   const datos = document.createElement('div');
   datos.className = 'datos';
@@ -155,9 +160,9 @@ function filaDe(foto: Foto, indice: number): HTMLLIElement {
   datos.append(nombre, select);
 
   const t = tamano(foto.tamanoId);
-  // La foto se gira para coincidir con el hueco: se comparan lado largo con lado largo.
-  const ppp = resolucion(Math.max(foto.ancho, foto.alto), Math.min(foto.ancho, foto.alto), t.alto, t.ancho);
-  if (ppp < RESOLUCION_MINIMA) {
+  const forma = formaDerecha(t, horizontal(foto));
+  const ppp = resolucion(foto.ancho, foto.alto, forma.ancho, forma.alto);
+  if (foto.encuadre.ajuste === 'rellenar' && ppp < RESOLUCION_MINIMA) {
     const aviso = document.createElement('small');
     aviso.className = 'aviso';
     aviso.textContent = `Tiene poca resolución para ${t.nombre}: puede salir algo borrosa.`;
@@ -202,24 +207,47 @@ function hojasActuales(): Hoja[] {
 }
 
 /**
- * Dibuja la foto rellenando el hueco (recorta lo que sobra, centrado). Si va
- * girada, se gira 90° a la derecha.
+ * Dibuja la foto en su zona (en px del lienzo) con su encuadre. Si va girada,
+ * se gira 90° a la derecha para encajar.
  */
-function dibujarRellenando(ctx: CanvasRenderingContext2D, imagen: CanvasImageSource & { width: number; height: number },
-  iw: number, ih: number, x: number, y: number, ancho: number, alto: number, girada: boolean): void {
+function dibujarFoto(ctx: CanvasRenderingContext2D, imagen: CanvasImageSource, iw: number, ih: number,
+  zona: Caja, girada: boolean, encuadre: Encuadre): void {
   ctx.save();
-  ctx.translate(x, y);
-  let w = ancho, h = alto;
+  ctx.translate(zona.x, zona.y);
+  let w = zona.ancho, h = zona.alto;
   if (girada) {
-    ctx.translate(ancho, 0);
+    ctx.translate(zona.ancho, 0);
     ctx.rotate(Math.PI / 2);
-    [w, h] = [alto, ancho];
+    [w, h] = [zona.alto, zona.ancho];
   }
-  const s = Math.max(w / iw, h / ih);
-  const sw = w / s, sh = h / s;
+  const r = recorte(iw, ih, w, h, encuadre);
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(imagen, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, w, h);
+  ctx.drawImage(imagen, r.sx, r.sy, r.sw, r.sh, r.dx, r.dy, r.dw, r.dh);
   ctx.restore();
+}
+
+const escalar = (c: Caja, k: number, dx = 0, dy = 0): Caja => ({ x: (c.x - dx) * k, y: (c.y - dy) * k, ancho: c.ancho * k, alto: c.alto * k });
+
+/** Copia derecha y sola (con su marco, si lo tiene) para la miniatura y el editor. */
+function copiaDerecha(foto: Foto): { exterior: { ancho: number; alto: number }; zona: Caja } {
+  const t = tamano(foto.tamanoId);
+  const forma = formaDerecha(t, horizontal(foto));
+  if (!t.marco) return { exterior: forma, zona: { x: 0, y: 0, ...forma } };
+  return { exterior: { ancho: t.ancho, alto: t.alto }, zona: { x: t.marco.lados, y: t.marco.arriba, ...forma } };
+}
+
+function pintarCopia(lienzo: HTMLCanvasElement, foto: Foto, imagen: CanvasImageSource & { width: number; height: number },
+  lado: number, iw = imagen.width, ih = imagen.height): Caja {
+  const { exterior, zona } = copiaDerecha(foto);
+  const k = lado / Math.max(exterior.ancho, exterior.alto);
+  lienzo.width = Math.round(exterior.ancho * k);
+  lienzo.height = Math.round(exterior.alto * k);
+  const ctx = lienzo.getContext('2d')!;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, lienzo.width, lienzo.height);
+  const z = escalar(zona, k);
+  dibujarFoto(ctx, imagen, iw, ih, z, false, foto.encuadre);
+  return z;
 }
 
 function pintarHojas(hojas: Hoja[]): void {
@@ -237,7 +265,14 @@ function pintarHojas(hojas: Hoja[]): void {
     for (const c of hoja.colocaciones) {
       const foto = porId.get(c.fotoId)!;
       const m = foto.miniatura;
-      dibujarRellenando(ctx, m, m.width, m.height, c.x * escala, c.y * escala, c.ancho * escala, c.alto * escala, c.girada);
+      dibujarFoto(ctx, m, m.width, m.height, escalar(c.foto, escala), c.girada, foto.encuadre);
+      // Solo en pantalla: el contorno de las copias con marco, que en papel blanco no se vería.
+      if (tamano(c.tamanoId).marco) {
+        const e = escalar(c, escala);
+        ctx.strokeStyle = 'rgb(0 0 0 / .14)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(e.x + .5, e.y + .5, e.ancho - 1, e.alto - 1);
+      }
     }
     ctx.strokeStyle = '#7a7a7a';
     ctx.lineWidth = Math.max(1, 0.25 * escala);
@@ -248,10 +283,13 @@ function pintarHojas(hojas: Hoja[]): void {
     }
     ctx.stroke();
     lienzo.setAttribute('role', 'img');
-    const t = tamano(hoja.tamanoId);
-    lienzo.setAttribute('aria-label', `Hoja ${i + 1}: ${plural(hoja.colocaciones.length, 'foto', 'fotos')} de ${t.nombre}`);
+    const nombres = hoja.tamanos.map((id) => tamano(id).nombre).join(' + ');
+    lienzo.setAttribute('aria-label', `Hoja ${i + 1}: ${plural(hoja.colocaciones.length, 'copia', 'copias')} (${nombres})`);
     const pie = document.createElement('figcaption');
-    pie.textContent = `Hoja ${i + 1} · ${t.nombre} · ${hoja.colocaciones.length} de ${capacidad(rejillaPara(t))}`;
+    const unico = hoja.tamanos.length === 1 ? tamano(hoja.tamanos[0]!) : null;
+    pie.textContent = unico
+      ? `Hoja ${i + 1} · ${unico.nombre} · ${hoja.colocaciones.length} de ${capacidad(rejillaPara(unico))}`
+      : `Hoja ${i + 1} · ${nombres}`;
     figura.append(lienzo, pie);
     return figura;
   }));
@@ -262,7 +300,7 @@ function pintarHojas(hojas: Hoja[]): void {
 function pintarEstado(): void {
   if (cargando) estadoCarga.textContent = `Abriendo ${plural(cargando, 'foto', 'fotos')}…`;
   else if (!fotos.length) estadoCarga.textContent = 'Elige las fotos y, para cada una, el tamaño y cuántas copias quieres.';
-  else estadoCarga.textContent = `${plural(fotos.length, 'foto', 'fotos')}. Se recortan lo justo para rellenar su tamaño, centradas.`;
+  else estadoCarga.textContent = `${plural(fotos.length, 'foto', 'fotos')}. Toca una miniatura para elegir qué parte se imprime.`;
   preparar.disabled = preparando || cargando > 0 || !fotos.length;
 }
 
@@ -309,15 +347,16 @@ function descartarPdf(): void {
   estado.textContent = habia && fotos.length ? 'Has cambiado algo: prepara las hojas de nuevo.' : '';
 }
 
-async function fotoParaPdf(imagen: HTMLImageElement, c: Colocacion): Promise<ImagenPdf> {
+async function fotoParaPdf(imagen: HTMLImageElement, c: Colocacion, encuadre: Encuadre): Promise<ImagenPdf> {
   const lienzo = document.createElement('canvas');
-  lienzo.width = mmAPx(c.ancho);
-  lienzo.height = mmAPx(c.alto);
+  lienzo.width = mmAPx(c.foto.ancho);
+  lienzo.height = mmAPx(c.foto.alto);
   try {
     const ctx = lienzo.getContext('2d')!;
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, lienzo.width, lienzo.height);
-    dibujarRellenando(ctx, imagen, imagen.naturalWidth, imagen.naturalHeight, 0, 0, lienzo.width, lienzo.height, c.girada);
+    dibujarFoto(ctx, imagen, imagen.naturalWidth, imagen.naturalHeight,
+      { x: 0, y: 0, ancho: lienzo.width, alto: lienzo.height }, c.girada, encuadre);
     const jpeg = new Uint8Array(await (await toJpeg(lienzo, 0.93)).arrayBuffer());
     return { jpeg, ancho: lienzo.width, alto: lienzo.height };
   } finally {
@@ -341,7 +380,7 @@ async function crearPdfDeFotos(hojas: Hoja[], alAvanzar: (fraccion: number) => v
     const imagen = await decode(porId.get(foto.id)!.blob);
     for (const c of suyas) {
       indices.set(clave(c), imagenes.length);
-      imagenes.push(await fotoParaPdf(imagen, c));
+      imagenes.push(await fotoParaPdf(imagen, c, foto.encuadre));
       if (!sigue()) return null;
       alAvanzar(++hechas / pendientes.length);
     }
@@ -349,7 +388,7 @@ async function crearPdfDeFotos(hojas: Hoja[], alAvanzar: (fraccion: number) => v
 
   const paginas = hojas.map((hoja) => {
     const p = new Pagina();
-    for (const c of hoja.colocaciones) p.imagen(indices.get(clave(c))!, c.x, c.y, c.ancho, c.alto);
+    for (const c of hoja.colocaciones) p.imagen(indices.get(clave(c))!, c.foto.x, c.foto.y, c.foto.ancho, c.foto.alto);
     p.lineas(marcasDeCorte(hoja.colocaciones), GROSOR_CORTE, GRIS_CORTE);
     return p;
   });
@@ -427,6 +466,95 @@ porId<HTMLButtonElement>('comprobar').onclick = () => {
   const pdf = new Blob([crearPdf([], [paginaDeComprobacion()]) as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
   ofrecer(pdf, 'comprobar_medidas', 'Hoja de comprobación lista.');
 };
+
+/* ---------- Editor de encuadre ---------- */
+
+const editor = porId<HTMLDialogElement>('editor');
+const lienzoEditor = porId<HTMLCanvasElement>('editorLienzo');
+const botonRellenar = porId<HTMLButtonElement>('ajRellenar');
+const botonEntera = porId<HTMLButtonElement>('ajEntera');
+const notaEditor = porId('editorNota');
+let editando: { foto: Foto; imagen: CanvasImageSource & { width: number; height: number }; iw: number; ih: number; zona: Caja } | null = null;
+
+function pintarEditor(): void {
+  if (!editando) return;
+  const { foto, imagen, iw, ih } = editando;
+  editando.zona = pintarCopia(lienzoEditor, foto, imagen, 1400, iw, ih);
+  const rellenar = foto.encuadre.ajuste === 'rellenar';
+  botonRellenar.setAttribute('aria-pressed', String(rellenar));
+  botonEntera.setAttribute('aria-pressed', String(!rellenar));
+  const t = tamano(foto.tamanoId);
+  notaEditor.textContent = rellenar
+    ? `Arrastra la foto para elegir qué parte entra en ${t.nombre}.`
+    : `Se imprime la foto entera, sin recortar; el espacio que sobra queda en blanco.`;
+  lienzoEditor.classList.toggle('movible', rellenar);
+  lienzoEditor.setAttribute('aria-label', `Encuadre de ${foto.nombre} en ${t.nombre}`);
+}
+
+function abrirEditor(foto: Foto): void {
+  const m = foto.miniatura;
+  editando = { foto, imagen: m, iw: m.width, ih: m.height, zona: { x: 0, y: 0, ancho: 1, alto: 1 } };
+  pintarEditor();
+  editor.showModal();
+  // La miniatura sirve mientras llega la foto grande.
+  void decode(foto.blob).then((imagen) => {
+    if (editando?.foto !== foto) return;
+    Object.assign(editando, { imagen, iw: imagen.naturalWidth, ih: imagen.naturalHeight });
+    pintarEditor();
+  }).catch(() => {});
+}
+
+/** Mueve el encuadre como si se arrastrara la foto (dx, dy en px de pantalla). */
+function moverEncuadre(dx: number, dy: number): void {
+  if (!editando || editando.foto.encuadre.ajuste !== 'rellenar') return;
+  const { foto, iw, ih, zona } = editando;
+  const k = lienzoEditor.width / lienzoEditor.getBoundingClientRect().width; // px de lienzo por px de pantalla
+  const r = recorte(iw, ih, zona.ancho, zona.alto, foto.encuadre);
+  const porPx = r.sw / zona.ancho; // px de imagen por px de lienzo
+  const e = foto.encuadre;
+  if (iw - r.sw > 0.5) e.x = Math.min(1, Math.max(0, e.x - (dx * k * porPx) / (iw - r.sw)));
+  if (ih - r.sh > 0.5) e.y = Math.min(1, Math.max(0, e.y - (dy * k * porPx) / (ih - r.sh)));
+  pintarEditor();
+}
+
+let arrastre: { id: number; x: number; y: number } | null = null;
+lienzoEditor.addEventListener('pointerdown', (ev) => {
+  arrastre = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+  lienzoEditor.setPointerCapture(ev.pointerId);
+});
+lienzoEditor.addEventListener('pointermove', (ev) => {
+  if (arrastre?.id !== ev.pointerId) return;
+  moverEncuadre(ev.clientX - arrastre.x, ev.clientY - arrastre.y);
+  arrastre.x = ev.clientX;
+  arrastre.y = ev.clientY;
+});
+const soltar = () => { arrastre = null; };
+lienzoEditor.addEventListener('pointerup', soltar);
+lienzoEditor.addEventListener('pointercancel', soltar);
+lienzoEditor.addEventListener('keydown', (ev) => {
+  const paso = ev.shiftKey ? 40 : 8;
+  const mov: Record<string, [number, number]> = { ArrowLeft: [paso, 0], ArrowRight: [-paso, 0], ArrowUp: [0, paso], ArrowDown: [0, -paso] };
+  const m = mov[ev.key];
+  if (!m) return;
+  ev.preventDefault();
+  moverEncuadre(m[0], m[1]);
+});
+
+botonRellenar.onclick = () => { if (editando) { editando.foto.encuadre.ajuste = 'rellenar'; pintarEditor(); } };
+botonEntera.onclick = () => { if (editando) { editando.foto.encuadre.ajuste = 'entera'; pintarEditor(); } };
+porId<HTMLButtonElement>('editorCentrar').onclick = () => {
+  if (!editando) return;
+  Object.assign(editando.foto.encuadre, { x: 0.5, y: 0.5 });
+  pintarEditor();
+};
+porId<HTMLButtonElement>('editorListo').onclick = () => editor.close();
+editor.addEventListener('close', () => {
+  if (!editando) return;
+  editando = null;
+  cambio();
+});
+// Tocar fuera de la hoja la cierra.
+editor.addEventListener('click', (ev) => { if (ev.target === editor) editor.close(); });
 
 /* ---------- Inicio ---------- */
 

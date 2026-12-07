@@ -130,3 +130,10 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 - Líneas de corte: prolongan cada borde desde las esquinas (empiezan a 1 mm de la foto, hasta 3 mm) y nunca tocan otra foto; en el hueco entre dos fotos alineadas forman una sola línea. Gris 0,35, 0,12 mm.
 - iPhone/iPad: «Imprimir…» abre el menú de compartir con el PDF (allí está «Imprimir»). Ordenador: abre el PDF en otra pestaña; también «Guardar PDF».
 - No guarda nada entre visitas. Pendiente (fases 2 y 3): mezclar tamaños en una hoja, mover el encuadre de cada foto y «Foto entera».
+
+### 0.7.0 · Imprimir, fase 2: Polaroid, hojas mezcladas y encuadre (2026-12-07)
+- Tamaño **Polaroid** (clásica 600 / i-Type): copia de 88 × 107 mm con la foto cuadrada de 79 × 79 y marco blanco (arriba 6, lados 4,5, abajo 22 mm). `Tamano.marco`; las copias con marco van siempre de pie y su foto cuadrada nunca se gira. El marco es el propio papel: no se dibuja en el PDF; en la vista previa lleva un contorno gris muy claro solo en pantalla. Caben 4 por A4.
+- `Colocacion` tiene ahora `foto` (dónde va la imagen dentro de la copia) y `Hoja.tamanos` (lista) en vez de `tamanoId`.
+- **Hojas mezcladas**: primero hojas llenas de cada tamaño en rejilla; lo que sobra de cada tamaño se coloca junto con MaxRects (mejor ajuste por el lado corto, con giro salvo marcos) y se centra. Solo se usa si gasta menos hojas que dejar cada resto en su hoja. Probado con 150 combinaciones al azar.
+- **Encuadre** por foto (`Encuadre`: `rellenar` con posición x/y de 0 a 1, o `entera`), editable tocando la miniatura: diálogo con la copia derecha (con su marco), arrastre con el dedo o flechas, «Recortar / Foto entera» y «Centrar». `recorte()` en `maqueta.ts` decide qué trozo se dibuja; lo usan la vista previa, la miniatura y el PDF.
+- Pendiente (fase 3): recordar el trabajo entre visitas y pulir la impresión.
