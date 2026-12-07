@@ -1,6 +1,8 @@
 /** Pantalla «Imprimir»: fotos a su tamaño real en hojas A4, listas para cortar. */
 import '../style.css';
 import './imprimir.css';
+import { Autosave } from '../autosave';
+import { DraftStore, type DraftImage } from '../draft';
 import { decode, fitWithin, openError, release, scaled, toJpeg } from '../images';
 import { canShareFiles, prefersShare, shareFiles } from '../share';
 import {
@@ -9,12 +11,12 @@ import {
 } from './maqueta';
 import { paginaDeComprobacion } from './comprobacion';
 import { Pagina, crearPdf, type ImagenPdf } from './pdf';
+import { BASE_DE_DATOS, MAX_COPIAS, leerTrabajo, type Trabajo } from './trabajo';
 
 /** Las fotos se guardan con este lado mayor: de sobra para 20 × 25 cm a 300 ppp. */
 const LADO_TRABAJO = 3200;
 const LADO_MINIATURA = 360;
 const MAX_FOTOS = 40;
-const MAX_COPIAS = 99;
 /** Gris de las líneas de corte en el papel y su grosor en mm. */
 const GRIS_CORTE = 0.35;
 const GROSOR_CORTE = 0.12;
@@ -52,6 +54,8 @@ const estado = porId('estado');
 const listo = porId('listo');
 const botonImprimir = porId<HTMLButtonElement>('imprimir');
 const botonGuardar = porId<HTMLButtonElement>('guardar');
+const quitarTodas = porId<HTMLButtonElement>('quitarTodas');
+const errorGuardado = porId('errorGuardado');
 
 let fotos: Foto[] = [];
 let cargando = 0;
@@ -92,6 +96,60 @@ async function cargar(archivo: File): Promise<Foto> {
     release(trabajo);
   }
 }
+
+/* ---------- Recordar el trabajo ---------- */
+
+const almacen = new DraftStore<Trabajo>(() => indexedDB, BASE_DE_DATOS);
+let restaurando = true;
+/** Se enseña hasta el primer cambio. */
+let avisoRecuperado = '';
+
+function trabajoActual(): Trabajo {
+  return {
+    photos: fotos.map(({ id, nombre, ancho, alto, tamanoId, copias, encuadre }) =>
+      ({ id, nombre, ancho, alto, tamanoId, copias, encuadre: { ...encuadre } })),
+    tamanoTodas: tamanoTodas.value,
+  };
+}
+
+async function bytesDe(id: string): Promise<DraftImage> {
+  const foto = fotos.find((f) => f.id === id);
+  if (!foto) throw new Error(`Falta la foto ${id}`);
+  const thumb = await toJpeg(foto.miniatura, 0.9);
+  return { id, full: await foto.blob.arrayBuffer(), thumb: await thumb.arrayBuffer() };
+}
+
+const autosave = new Autosave(
+  () => almacen.save(trabajoActual(), bytesDe),
+  (ok) => {
+    errorGuardado.hidden = ok;
+  },
+);
+
+async function restaurar(): Promise<void> {
+  try {
+    const guardado = await almacen.load();
+    if (!guardado) return;
+    const trabajo = leerTrabajo(guardado.state, (id) => guardado.images.has(id));
+    tamanoTodas.value = trabajo.tamanoTodas;
+    const tipo = 'image/jpeg';
+    for (const f of trabajo.photos) {
+      const imagen = guardado.images.get(f.id)!;
+      const pequena = await decode(new Blob([imagen.thumb], { type: tipo }));
+      const miniatura = scaled(pequena, { width: pequena.naturalWidth, height: pequena.naturalHeight });
+      fotos.push({ ...f, blob: new Blob([imagen.full], { type: tipo }), miniatura });
+    }
+    if (fotos.length) avisoRecuperado = `Siguen aquí las ${plural(fotos.length, 'foto', 'fotos')} de la última vez.`;
+  } catch (error) {
+    console.error(error);
+    errorGuardado.hidden = false;
+  }
+}
+
+// Al salir de la app se guarda en el momento, sin esperar.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && !restaurando) void autosave.flush();
+});
 
 archivos.onchange = async () => {
   const elegidos = [...(archivos.files ?? [])];
@@ -299,14 +357,23 @@ function pintarHojas(hojas: Hoja[]): void {
 
 function pintarEstado(): void {
   if (cargando) estadoCarga.textContent = `Abriendo ${plural(cargando, 'foto', 'fotos')}…`;
+  else if (avisoRecuperado) estadoCarga.textContent = `${avisoRecuperado} Toca una miniatura para cambiar el encuadre.`;
   else if (!fotos.length) estadoCarga.textContent = 'Elige las fotos y, para cada una, el tamaño y cuántas copias quieres.';
   else estadoCarga.textContent = `${plural(fotos.length, 'foto', 'fotos')}. Toca una miniatura para elegir qué parte se imprime.`;
   preparar.disabled = preparando || cargando > 0 || !fotos.length;
+  const hojas = fotos.length ? hojasActuales().length : 0;
+  preparar.textContent = hojas > 1 ? `Preparar ${hojas} hojas` : 'Preparar hoja';
+  if (!hojas) preparar.textContent = 'Preparar hojas';
 }
 
 function cambio(): void {
   version++;
   descartarPdf();
+  if (!restaurando) {
+    avisoRecuperado = '';
+    autosave.schedule();
+  }
+  quitarTodas.hidden = !fotos.length;
 
   listaPedidos.hidden = !fotos.length;
   paraTodas.hidden = fotos.length < 2;
@@ -322,6 +389,12 @@ function cambio(): void {
     : 'Aquí verás cómo quedan las fotos en cada A4, con las líneas por donde cortar.';
   pintarEstado();
 }
+
+quitarTodas.onclick = () => {
+  if (!confirm(`¿Quitar ${plural(fotos.length, 'foto', 'las fotos')} de «Imprimir»? Las originales no se tocan.`)) return;
+  fotos = [];
+  cambio();
+};
 
 tamanoTodas.onchange = () => {
   for (const f of fotos) f.tamanoId = tamanoTodas.value;
@@ -392,7 +465,8 @@ async function crearPdfDeFotos(hojas: Hoja[], alAvanzar: (fraccion: number) => v
     p.lineas(marcasDeCorte(hoja.colocaciones), GROSOR_CORTE, GRIS_CORTE);
     return p;
   });
-  return new Blob([crearPdf(imagenes, paginas) as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
+  const titulo = `Fotos para imprimir: ${plural(hojas.length, 'hoja A4', 'hojas A4')}`;
+  return new Blob([crearPdf(imagenes, paginas, titulo) as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
 }
 
 const clave = (c: Colocacion) => `${c.fotoId}|${c.tamanoId}|${c.girada}`;
@@ -463,7 +537,7 @@ preparar.onclick = async () => {
 porId<HTMLButtonElement>('comprobar').onclick = () => {
   descartarPdf();
   version++;
-  const pdf = new Blob([crearPdf([], [paginaDeComprobacion()]) as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
+  const pdf = new Blob([crearPdf([], [paginaDeComprobacion()], 'Comprobación de medidas') as Uint8Array<ArrayBuffer>], { type: 'application/pdf' });
   ofrecer(pdf, 'comprobar_medidas', 'Hoja de comprobación lista.');
 };
 
@@ -559,6 +633,11 @@ editor.addEventListener('click', (ev) => { if (ev.target === editor) editor.clos
 /* ---------- Inicio ---------- */
 
 opcionesDeTamano(tamanoTodas, TAMANO_INICIAL);
+cambio();
+void restaurar().finally(() => {
+  cambio(); // aún sin guardar: lo recuperado ya está en la base de datos
+  restaurando = false;
+});
 // Arrastrar fotos a la ventana (Mac).
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => {
@@ -569,4 +648,3 @@ document.addEventListener('drop', (e) => {
   archivos.files = lista.files;
   archivos.dispatchEvent(new Event('change'));
 });
-cambio();

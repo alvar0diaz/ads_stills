@@ -77,7 +77,8 @@ const ascii = (s: string) => {
   return bytes;
 };
 
-export function crearPdf(imagenes: readonly ImagenPdf[], paginas: readonly Pagina[]): Uint8Array {
+/** `titulo` es el nombre que enseñan el visor y la cola de impresión. */
+export function crearPdf(imagenes: readonly ImagenPdf[], paginas: readonly Pagina[], titulo?: string): Uint8Array {
   const partes: Uint8Array[] = [];
   const posiciones: number[] = [];
   let largo = 0;
@@ -91,7 +92,8 @@ export function crearPdf(imagenes: readonly ImagenPdf[], paginas: readonly Pagin
   const primeraImagen = 4;
   const primeraPagina = primeraImagen + imagenes.length;
   const numPagina = (i: number) => primeraPagina + i * 2;
-  const total = primeraPagina + paginas.length * 2;
+  const info = primeraPagina + paginas.length * 2;
+  const total = info + 1;
 
   const objeto = (num: number, cuerpo: string, flujo?: Uint8Array) => {
     posiciones[num] = largo;
@@ -129,11 +131,13 @@ export function crearPdf(imagenes: readonly ImagenPdf[], paginas: readonly Pagin
     objeto(numPagina(i) + 1, `<< /Length ${contenido.length} >>`, contenido);
   });
 
+  objeto(info, `<< /Title (${cadena(titulo ?? 'Fotos para imprimir')}) /Creator (ads_stills) /Producer (ads_stills) >>`);
+
   const inicioXref = largo;
   let xref = `xref\n0 ${total}\n0000000000 65535 f \n`;
   for (let num = 1; num < total; num++) xref += `${String(posiciones[num]).padStart(10, '0')} 00000 n \n`;
   escribir(xref);
-  escribir(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${inicioXref}\n%%EOF\n`);
+  escribir(`trailer\n<< /Size ${total} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${inicioXref}\n%%EOF\n`);
 
   const salida = new Uint8Array(largo);
   let desde = 0;

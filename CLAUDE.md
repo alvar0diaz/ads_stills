@@ -140,3 +140,9 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 
 - Desplegada la 0.7.0 el 2026-12-07 (commit d70c88a), con el visto bueno del usuario. Falta que pruebe la impresión en el iPhone y con su impresora.
 - 2026-12-07: el usuario imprimió la hoja de comprobación y las medidas salieron exactas con su impresora.
+
+### 0.8.0 · Imprimir, fase 3: recuerda el trabajo (2026-12-07)
+- `DraftStore` es genérico (`DraftStore<S extends { photos: { id }[] }>`); «Imprimir» usa su propia base de datos `ads_stills_imprimir` y no toca el borrador de la publicación. Estado en `src/imprimir/trabajo.ts` (`Trabajo`, `leerTrabajo` corrige lo dañado o de versiones viejas y descarta fotos sin imagen). Guarda con `Autosave` en cada cambio y al ocultar la página; al volver, «Siguen aquí las N fotos de la última vez».
+- «Quitar todas las fotos» (pide confirmación). Aviso rojo si no se puede guardar.
+- El PDF lleva título (`/Info`): «Fotos para imprimir: N hojas A4», que es lo que enseña la cola de impresión. El botón dice «Preparar N hojas».
+- Probado en el navegador: recargar conserva tamaño, copias y «Foto entera»; quitar todas y recargar deja la página vacía.

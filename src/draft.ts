@@ -22,8 +22,8 @@ export interface DraftImage {
   thumb: ArrayBuffer;
 }
 
-export interface Draft {
-  state: DraftState;
+export interface Draft<S = DraftState> {
+  state: S;
   images: Map<string, DraftImage>;
 }
 
@@ -43,7 +43,11 @@ const finished = (t: IDBTransaction) =>
     t.onerror = t.onabort = () => reject(t.error ?? new Error('Transacción cancelada'));
   });
 
-export class DraftStore {
+/**
+ * Sirve para cualquier estado que liste sus fotos en `photos`: lo usan la
+ * publicación y la pantalla «Imprimir», cada una con su base de datos.
+ */
+export class DraftStore<S extends { photos: { id: string }[] } = DraftState> {
   private database: Promise<IDBDatabase> | null = null;
 
   constructor(
@@ -71,11 +75,11 @@ export class DraftStore {
     return this.database;
   }
 
-  async load(): Promise<Draft | null> {
+  async load(): Promise<Draft<S> | null> {
     const db = await this.open();
     const t = db.transaction([STATE, IMAGES], 'readonly');
     const [state, images] = await Promise.all([
-      request(t.objectStore(STATE).get(KEY) as IDBRequest<DraftState | undefined>),
+      request(t.objectStore(STATE).get(KEY) as IDBRequest<S | undefined>),
       request(t.objectStore(IMAGES).getAll() as IDBRequest<DraftImage[]>),
     ]);
     if (!state) return null;
@@ -86,7 +90,7 @@ export class DraftStore {
    * Cada imagen se escribe una sola vez. Estado, altas y bajas van en la misma
    * transacción para que el borrador nunca quede a medias.
    */
-  async save(state: DraftState, image: (id: string) => Promise<DraftImage>): Promise<void> {
+  async save(state: S, image: (id: string) => Promise<DraftImage>): Promise<void> {
     const db = await this.open();
     const stored = new Set(
       await request(db.transaction(IMAGES).objectStore(IMAGES).getAllKeys() as IDBRequest<string[]>),
