@@ -146,3 +146,4 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 - «Quitar todas las fotos» (pide confirmación). Aviso rojo si no se puede guardar.
 - El PDF lleva título (`/Info`): «Fotos para imprimir: N hojas A4», que es lo que enseña la cola de impresión. El botón dice «Preparar N hojas».
 - Probado en el navegador: recargar conserva tamaño, copias y «Foto entera»; quitar todas y recargar deja la página vacía.
+- Desplegada la 0.8.0 el 2026-12-07 (commit f7104e8). El push dio «startup_failure» y la siguiente ejecución se quedó en cola; una nueva ejecución manual (`gh workflow run "Publicar en GitHub Pages" --ref main`) publicó bien.
