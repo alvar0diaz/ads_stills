@@ -137,3 +137,5 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 - **Hojas mezcladas**: primero hojas llenas de cada tamaño en rejilla; lo que sobra de cada tamaño se coloca junto con MaxRects (mejor ajuste por el lado corto, con giro salvo marcos) y se centra. Solo se usa si gasta menos hojas que dejar cada resto en su hoja. Probado con 150 combinaciones al azar.
 - **Encuadre** por foto (`Encuadre`: `rellenar` con posición x/y de 0 a 1, o `entera`), editable tocando la miniatura: diálogo con la copia derecha (con su marco), arrastre con el dedo o flechas, «Recortar / Foto entera» y «Centrar». `recorte()` en `maqueta.ts` decide qué trozo se dibuja; lo usan la vista previa, la miniatura y el PDF.
 - Pendiente (fase 3): recordar el trabajo entre visitas y pulir la impresión.
+
+- Desplegada la 0.7.0 el 2026-12-07 (commit d70c88a), con el visto bueno del usuario. Falta que pruebe la impresión en el iPhone y con su impresora.
