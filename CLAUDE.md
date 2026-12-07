@@ -139,3 +139,4 @@ Modo de impeccable: **Operate** (herramienta de edición). Precisión antes que 
 - Pendiente (fase 3): recordar el trabajo entre visitas y pulir la impresión.
 
 - Desplegada la 0.7.0 el 2026-12-07 (commit d70c88a), con el visto bueno del usuario. Falta que pruebe la impresión en el iPhone y con su impresora.
+- 2026-12-07: el usuario imprimió la hoja de comprobación y las medidas salieron exactas con su impresora.
