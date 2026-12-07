@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>ads_stills: imprimir fotos</title>
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('ads_stills.theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ads_stills">
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body class="pagina-imprimir">
+<div class="taller" role="main">
+  <header class="cabecera">
+    <a href="./" class="volver">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>Publicación</a>
+    <h1>Imprimir</h1>
+    <p class="sub">Tus fotos a su tamaño real, colocadas en hojas A4.</p>
+  </header>
+
+  <div class="columnas">
+  <div class="izquierda">
+  <section class="grupo grupo-fotos" aria-labelledby="hFotos">
+    <h2 id="hFotos">Fotos</h2>
+    <div class="lista">
+      <label class="pick fila accion">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Elegir fotos</span>
+        <input id="archivos" type="file" accept="image/*,.heic,.heif" multiple>
+      </label>
+      <div id="paraTodas" class="fila todas" hidden>
+        <span>Todas</span>
+        <select id="tamanoTodas" aria-label="Tamaño para todas"></select>
+        <div class="pasos" role="group" aria-label="Copias de cada foto">
+          <button type="button" id="menosTodas" aria-label="Una copia menos de cada foto">−</button>
+          <output id="copiasTodas" aria-live="polite"></output>
+          <button type="button" id="masTodas" aria-label="Una copia más de cada foto">+</button>
+        </div>
+      </div>
+    </div>
+    <ul id="pedidos" class="lista pedidos" hidden></ul>
+    <p id="estadoCarga" class="nota" role="status">Elige las fotos y, para cada una, el tamaño y cuántas copias quieres.</p>
+    <ul id="errores" class="errors" role="alert"></ul>
+  </section>
+
+  <section class="grupo grupo-imprimir" aria-labelledby="hImprimir">
+    <h2 id="hImprimir">Imprimir</h2>
+    <button type="button" id="preparar" class="primary" disabled>Preparar hojas</button>
+    <progress id="progreso" max="1" value="0" aria-label="Preparando las hojas" hidden></progress>
+    <p id="estado" class="nota" role="status"></p>
+    <div id="listo" class="row" hidden>
+      <button type="button" id="imprimir" class="primary">Imprimir</button>
+      <button type="button" id="guardar" class="secundario">Guardar PDF</button>
+    </div>
+    <div class="notice consejos">
+      <p><strong>Para que salgan al tamaño exacto</strong>, en la ventana de imprimir:</p>
+      <ul>
+        <li>Papel <strong>A4</strong>.</li>
+        <li>Escala <strong>100 %</strong> o <strong>Tamaño real</strong>. Nunca «Ajustar a la página» ni «Sin bordes».</li>
+        <li>Tipo de papel: el fotográfico que uses, para que la tinta salga bien.</li>
+      </ul>
+    </div>
+    <button type="button" id="comprobar" class="secundario">Hoja para comprobar las medidas</button>
+    <p class="nota">Imprímela una vez en papel normal: trae un rectángulo de 15 × 10 cm y una regla. Si al medirlos coinciden, tus fotos saldrán a su tamaño.</p>
+  </section>
+  </div>
+
+  <section class="grupo derecha" aria-labelledby="hHojas">
+    <h2 id="hHojas">Hojas</h2>
+    <p id="resumen" class="nota">Aquí verás cómo quedan las fotos en cada A4, con las líneas por donde cortar.</p>
+    <div id="hojas" class="hojas"></div>
+  </section>
+  </div>
+</div>
+<script type="module" src="/src/imprimir/imprimir.ts"></script>
+</body>
+</html>

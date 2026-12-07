@@ -46,7 +46,7 @@ export function decode(blob: Blob): Promise<HTMLImageElement> {
   });
 }
 
-function scaled(source: CanvasImageSource, size: { width: number; height: number }) {
+export function scaled(source: CanvasImageSource, size: { width: number; height: number }) {
   const canvas = document.createElement('canvas');
   canvas.width = size.width;
   canvas.height = size.height;
@@ -67,7 +67,7 @@ export function toJpeg(canvas: HTMLCanvasElement, quality: number): Promise<Blob
 }
 
 /** Safari tarda en liberar los lienzos; ponerlos a cero devuelve la memoria. */
-function release(canvas: HTMLCanvasElement): void {
+export function release(canvas: HTMLCanvasElement): void {
   canvas.width = 0;
   canvas.height = 0;
 }

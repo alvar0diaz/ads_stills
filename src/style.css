@@ -611,3 +611,6 @@ body { background: transparent; }
   .ambiente canvas, .visor, .hoja, .stage, .reflejo, .pelicula { transition: none; }
   .destello { animation: none; display: none; }
 }
+
+/* Enlace a «Imprimir» en la cabecera: mismo botón redondo de vidrio. */
+a.redondo { border-radius: 999px; text-decoration: none; }

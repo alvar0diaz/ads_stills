@@ -10,6 +10,11 @@ export default defineConfig(({ command, isPreview }) => ({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version + ', ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC'),
   },
+  build: {
+    rollupOptions: {
+      input: { index: 'index.html', imprimir: 'imprimir.html' },
+    },
+  },
   plugins: [
     VitePWA({
       registerType: 'prompt',

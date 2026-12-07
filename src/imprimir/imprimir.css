@@ -1,0 +1,76 @@
+/* Pantalla «Imprimir». Usa los colores, listas y botones de style.css. */
+.pagina-imprimir { background: var(--fondo); }
+
+.taller {
+  max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    calc(28px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
+.cabecera { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding-top: 0; }
+.cabecera > p { grid-column: auto; color: var(--tinta-2); margin-top: 2px; }
+.volver {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -8px; padding-right: 8px;
+  color: var(--acento-texto); text-decoration: none; font-size: var(--t-texto);
+}
+.volver svg { width: 26px; height: 26px; stroke-width: 2.2; }
+.cabecera .sub { margin-top: 2px; }
+
+.columnas, .izquierda { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+/* En el teléfono, las hojas van entre las fotos y el botón de imprimir. */
+@media (max-width: 899.98px) {
+  .izquierda { display: contents; }
+  .grupo-fotos { order: 1; }
+  .derecha { order: 2; }
+  .grupo-imprimir { order: 3; }
+}
+
+/* «Todas»: un tamaño y unas copias para todas a la vez. */
+.todas { gap: 10px; }
+.todas > span { flex: none; }
+.todas select { flex: 1; }
+
+/* Una fila por foto: miniatura, nombre y tamaño, copias y quitar. */
+.pedidos { list-style: none; margin: 0; padding: 0; }
+.pedido { gap: 12px; padding: 10px 6px 10px 12px; align-items: center; }
+.pedido .mini {
+  width: 52px; height: 52px; flex: none; object-fit: cover; border-radius: var(--r-mini);
+  background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .12);
+}
+.pedido .datos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.pedido .nombre { font-size: var(--t-nota); color: var(--tinta-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pedido select { flex: none; max-width: 100%; min-height: 34px; text-align: left; text-align-last: left; color: var(--acento-texto); font-weight: 500; padding: 0; background-image: none; }
+.pedido small { line-height: 1.3; margin-top: 2px; }
+.pedido .aviso { color: var(--rojo); }
+.lista > .pedido:not([hidden]) ~ .pedido::before { left: 76px; }
+
+.pasos { display: flex; align-items: center; flex: none; border-radius: 999px; background: var(--relleno); }
+.pasos button { min-height: 36px; width: 38px; padding: 0; background: none; font-size: 20px; font-weight: 500; line-height: 1; }
+.pasos output { min-width: 22px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--tinta); }
+.quitar { width: 36px; min-height: 36px; padding: 0; flex: none; background: none; color: var(--tinta-2); display: grid; place-items: center; }
+.quitar svg { width: 16px; height: 16px; stroke-width: 2.2; }
+
+/* Vista previa de las hojas: papel blanco con sombra, como sobre la mesa. */
+.hojas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 14px; }
+.hoja-a4 { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.hoja-a4 canvas {
+  width: 100%; height: auto; aspect-ratio: 210 / 297; display: block; background: #fff; border-radius: 2px;
+  box-shadow: 0 14px 28px -16px rgb(0 0 0 / .45), 0 0 0 .5px rgb(0 0 0 / .1);
+  animation: hoja-entra .4s var(--llegar) both;
+}
+.hoja-a4 figcaption { font-size: 13px; color: var(--tinta-2); text-align: center; }
+@keyframes hoja-entra { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+
+#preparar, #imprimir { min-height: 50px; font-size: var(--t-texto); }
+.consejos { display: flex; flex-direction: column; gap: 6px; }
+.consejos ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; }
+
+@media (min-width: 900px) {
+  .taller { max-width: 1180px; }
+  .columnas { display: grid; grid-template-columns: minmax(360px, 460px) minmax(0, 1fr); column-gap: 40px; align-items: start; }
+  .derecha { position: sticky; top: 16px; }
+  .hojas { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hoja-a4 canvas { animation: none; }
+}
